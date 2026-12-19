@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% block title %}API tokens{% endblock %}
+
+{% block content %}
+<div class="panel">
+  <div class="panel-head">
+    <h1>API tokens</h1>
+    <span class="eyebrow">Read only, by design</span>
+  </div>
+  <p class="note">A token lets a SIEM look up names and read the feed. No token can confirm, trust or change anything.</p>
+  <p class="hint">A token is accepted only in the Authorization header. The
+    browser session is refused on the API, because if it were accepted any page
+    an analyst visited could drive the API from their browser.</p>
+</div>
+
+{% if created %}
+<div class="panel">
+  <h2>New token</h2>
+  <div class="field">
+    <label for="newtoken">Copy it now. It is not shown again.</label>
+    <input type="text" id="newtoken" value="{{ created }}" readonly>
+    <span class="hint">Only a SHA-256 of it is stored, so it cannot be read back
+      from the database. If it is lost, create it again under the same name,
+      which replaces it.</span>
+  </div>
+</div>
+{% endif %}
+
+<div class="panel">
+  <h2>Create a token</h2>
+  <form method="post" action="{{ url_for('tokens_create') }}" class="inline-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="field">
+      <label for="name">Name of the client</label>
+      <input type="text" id="name" name="name" required maxlength="60"
+             autocomplete="off" placeholder="wazuh-collector">
+      <span class="hint">Name it after the one client that will use it, so it
+        can be revoked without affecting anything else.</span>
+    </div>
+    <button type="submit" class="primary">Create</button>
+  </form>
+</div>
+
+<div class="panel">
+  <div class="panel-head">
+    <h2>{{ rows|length }} token{{ '' if rows|length == 1 else 's' }}</h2>
+  </div>
+  {% if rows %}
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr><th>Name</th><th>Created</th><th>By</th><th>Last used</th>
+            <th class="num">Calls</th><th>State</th><th></th></tr>
+        </thead>
+        <tbody>
+          {% for row in rows %}
+            <tr>
+              <td class="mono">{{ clean(row.name) }}</td>
+              <td class="mono">{{ (row.created_at or '')[:16] }}</td>
+              <td>{{ clean(row.created_by or '') }}</td>
+              <td class="mono">{{ (row.last_used or '-')[:16] }}</td>
+              <td class="num">{{ row.calls }}</td>
+              <td>
+                {% if row.revoked %}<span class="chip">revoked</span>
+                {% else %}<span class="pill allow">active</span>{% endif %}
+              </td>
+              <td>
+                {% if not row.revoked %}
+                  <form method="post" action="{{ url_for('tokens_revoke') }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="name" value="{{ row.name }}">
+                    <button type="submit" class="quiet">Revoke</button>
+                  </form>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="empty">No tokens yet.</p>
+  {% endif %}
+</div>
+
+<div class="panel">
+  <h2>How a client uses it</h2>
+  <div class="field">
+    <label for="example">Ask about one name</label>
+    <input type="text" id="example" readonly
+           value='curl -s -H "Authorization: Bearer TOKEN" -H "Content-Type: application/json" -d {{ "'" }}{"host":"connectipss-sample.dpdns.org"}{{ "'" }} http://127.0.0.1:8787/api/verdict'>
+  </div>
+  <dl class="facts">
+    <dt>POST /api/verdict</dt><dd>one name, with its action and reasons</dd>
+    <dt>POST /api/verdicts</dt><dd>up to {{ 50 }} names in one call</dd>
+    <dt>GET /api/indicators</dt><dd>the feed; add ?confirmed=1 for the blocking set only</dd>
+    <dt>GET /api/posture</dt><dd>the email authentication summary by sector</dd>
+    <dt>GET /api/health</dt><dd>checks a token works</dd>
+  </dl>
+</div>
+{% endblock %}

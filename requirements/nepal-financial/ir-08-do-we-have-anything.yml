@@ -1,0 +1,48 @@
+id: IR-08
+question: Do we have anything to protect in the first place?
+rationale: >
+  An institution with no domain, no MX record and no DMARC policy cannot be
+  monitored meaningfully, and monitoring it anyway produces a comforting empty
+  report. One microfinance institution in the research target list has no
+  official domain at all. This requirement exists so that absence is stated
+  rather than mistaken for safety.
+owner: IT Operations
+priority: 1
+protects: [institution]
+asset_scope:
+  types: [brand, domain, mail_domain]
+selectors:
+  - generator: identity
+fixtures:
+  - name: a domain we declared
+    value: nabilbank.com
+    type: domain
+    satisfies: true
+  - name: a domain we never declared
+    value: an-unrelated-shop.example
+    type: domain
+    satisfies: false
+# One example this requirement should reach and one it should not. A
+# requirement whose selectors reach nothing looks exactly like a quiet
+# week, which is the failure this framework exists to avoid.
+needs:
+  - registration_evidence
+  - dns_evidence
+# Why these and not whatever accepts the selector: whether a domain exists at all, and who holds it. MF50 has none.
+# Was `[dns]`, which answered only half the question: the capability check
+# of 30 November 2026 reported this requirement as partial because `dns` claims
+# no registration evidence, and whether a name is held at all is the other half.
+# `auto` now binds dns, rdap and the .np registry, which are the three that can
+# answer it between them.
+connectors: auto
+enrichment: [dns_a, dns_mx, dns_txt]
+schedule: monthly
+acceptance: >
+  Every brand has, within the last 30 days, either an owned domain with working
+  DNS or a written note saying it has none. The brands without a domain are
+  counted from the asset register itself and need no connector.
+severity:
+  - {when: brand_without_domain, level: high}
+  - {when: domain_without_mx, level: low}
+outputs: [report]
+recommended: true

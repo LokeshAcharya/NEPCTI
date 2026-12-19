@@ -1,0 +1,48 @@
+id: IR-02
+question: Is someone preparing to receive mail as us?
+rationale: >
+  A lookalike domain carrying an MX record is set up to receive mail, which is
+  business email compromise preparation rather than web phishing. It is acted on
+  by the mail gateway, not the resolver, so it is a different question with a
+  different answer.
+owner: Head of Information Security
+priority: 1
+protects: [institution, staff]
+asset_scope:
+  types: [domain, mail_domain]
+selectors:
+  - generator: lookalike
+    params: {max_per_domain: 5000}
+  - generator: identity
+fixtures:
+  - name: a lookalike that could be given an exchanger
+    # A different suffix on the same owner label, which is what the lookalike
+    # generator actually produces. `nabilbank-mail.com` was the first guess
+    # and is a combosquat shape, which this requirement does not generate:
+    # the fixture was wrong about its own requirement, which is the kind of
+    # thing fixtures exist to find.
+    value: nabilbank.net
+    type: domain
+    satisfies: true
+  - name: a name outside the asset register
+    value: mail.an-unrelated-shop.example
+    type: domain
+    satisfies: false
+# One example this requirement should reach and one it should not. A
+# requirement whose selectors reach nothing looks exactly like a quiet
+# week, which is the failure this framework exists to avoid.
+needs:
+  - dns_evidence
+# Why these and not whatever accepts the selector: an exchanger on a lookalike is a DNS fact and nothing else answers it.
+connectors: [dns]
+enrichment: [dns_mx, dns_a, cert, registration_age]
+# See IR-01: for .np and .ph the age signal comes from certificate
+# transparency, not from registration data.
+schedule: daily
+acceptance: >
+  Every registered lookalike has been checked for an MX record within the last
+  48 hours.
+severity:
+  - {when: mx_present, level: high}
+outputs: [queue, mail_gateway, sigma]
+recommended: true

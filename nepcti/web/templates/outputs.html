@@ -1,0 +1,189 @@
+{% extends "base.html" %}
+{% block title %}Share{% endblock %}
+
+{% block content %}
+<div class="panel">
+  <div class="panel-head">
+    <h1>Share with other systems</h1>
+    <span class="eyebrow">For other systems to read</span>
+  </div>
+  <p class="note">Your DNS resolver, proxy, mail gateway, SIEM and MISP do the blocking. This page writes the files they read.</p>
+  <dl class="facts">
+    <dt>Written into</dt><dd>{{ out_dir }}</dd>
+    <dt>Last written</dt>
+    <dd>{% if last %}{{ last.generated_at }}{% else %}never{% endif %}</dd>
+  </dl>
+  <form method="post" action="{{ url_for('outputs_write') }}" class="rows">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="actions">
+      <button type="submit" class="primary">Write the files now</button>
+      <span class="check-row">
+        <input type="checkbox" id="confirmed_only" name="confirmed_only" value="1">
+        <label for="confirmed_only">Confirmed indicators only, leaving out
+          generated lookalikes nobody has reviewed</label>
+      </span>
+    </div>
+  </form>
+  <p class="lede"><a href="{{ url_for('integrations_page') }}">Integrations</a>
+    has the exact steps for putting each of these files into the system that
+    reads it, and a button that sends a test event to your SIEM.</p>
+  <p class="hint">If an official domain or a trusted name ever reaches this
+    point, nothing is written at all and the reason is shown instead. There is
+    no path that leaves half a set of files behind for a resolver to pick up.</p>
+</div>
+
+{% if last %}
+<div class="panel">
+  <div class="panel-head">
+    <h2>{{ last.files|length }} files</h2>
+    {% if last.counts %}
+      <span class="chips">
+        <span class="chip">{{ last.counts.block }} for blocking</span>
+        <span class="chip">{{ last.counts.alert }} for alerting</span>
+      </span>
+    {% endif %}
+  </div>
+  <ul class="folders">
+    {% for group in last.files|by_folder %}
+    <li>
+      <details>
+        <summary>
+          <span class="folder-name">{{ group.folder or 'top level' }}</span>
+          <span class="folder-label">{{ group.label }}</span>
+          <span class="folder-count">{{ group['items']|length }} file{{ '' if group['items']|length == 1 else 's' }}</span>
+        </summary>
+        <table class="filelist">
+          <tbody>
+            {% for item in group['items'] %}
+            <tr>
+              <td class="mono" title="SHA-256 {{ item.sha256 }}">{{ item.file }}</td>
+              <td class="num">{{ '{:,}'.format(item.bytes|int) }} bytes</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </details>
+    </li>
+    {% endfor %}
+  </ul>
+  <p class="hint">The digests are in manifest.json beside the files, so whoever
+    moves them to a server can check that what arrived is what was written.</p>
+</div>
+{% endif %}
+
+<div class="panel">
+  <h2>Sharing with another organisation</h2>
+  <p class="lede">The <span class="mono">misp-feed</span> directory is a
+    complete MISP feed: a manifest, one event per label, and a hashes file.
+    Serve that directory over HTTP and another instance subscribes to it with a
+    URL. Nothing needs to be installed at the other end beyond the MISP they
+    already run.</p>
+  <p class="hint">This matters most for the institutions that cannot run a
+    platform at all. The useful thing is not to tell a microfinance institution
+    to install MISP; it is to publish something its regulator or a sector body
+    can subscribe to on its behalf. Attributes an analyst confirmed carry
+    to_ids true, and nothing else does, so a subscriber inherits the same
+    distinction this tool makes.</p>
+</div>
+<div class="panel">
+  <div class="panel-head">
+    <h2>How to wire them</h2>
+    <span class="eyebrow">What to paste, and where</span>
+  </div>
+  <p class="note">Each recipe says which file to use, where to put it, and how to reload the service that reads it.</p>
+  <dl class="facts">
+    <dt>Refresh the files with</dt><dd>nepcti emit</dd>
+    <dt>Names for blocking</dt><dd>{{ counts.block }}</dd>
+    <dt>Names for alerting</dt><dd>{{ counts.alert }}</dd>
+  </dl>
+</div>
+
+<div class="panel">
+  <h2>Order of work</h2>
+  <p class="note">Turn blocking on in three steps, so nothing legitimate is cut off on the first day:</p>
+  <ul class="findings">
+    <li><span class="rule-id">1</span><span class="rule-name">watch</span>
+      <span class="reason">Load resolver logs with
+        <span class="mono">nepcti learn</span> for two to four weeks. The
+        <a href="{{ url_for('learning_page') }}">Learning</a> screen shows what
+        your network actually reaches, and you promote what belongs on the
+        permitted list.</span></li>
+    <li><span class="rule-id">2</span><span class="rule-name">pretend</span>
+      <span class="reason">Shadow mode reports what <em>would</em> have been
+        blocked, without blocking. A name with traffic behind it is either an
+        attack in progress or a mistake. Find out which.</span></li>
+    <li><span class="rule-id">3</span><span class="rule-name">enforce</span>
+      <span class="reason">Only now copy the zone to the resolver. Start with
+        the corporate profile; keep default-deny for payment and SWIFT
+        workstations, where the permitted list is short.</span></li>
+  </ul>
+</div>
+
+<div class="panel">
+  <h2>Send a test event to your SIEM</h2>
+  <p class="note">Sends one test event so you can see the connection working. It goes only to the address you type.</p>
+  {% if test %}
+    <p class="{{ 'flash' if test.ok else 'problem' }}">{{ clean(test.detail) }}</p>
+    {% if test.sent %}
+      <div class="field">
+        <label for="sent">What was sent</label>
+        <input type="text" id="sent" value="{{ clean(test.sent) }}" readonly>
+      </div>
+    {% endif %}
+  {% endif %}
+  <form method="post" action="{{ url_for('integrations_test') }}" class="inline-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="field">
+      <label for="host">SIEM address</label>
+      <input type="text" id="host" name="host" required spellcheck="false"
+             autocomplete="off" value="{{ settings.host or '' }}"
+             placeholder="10.0.0.20">
+    </div>
+    <div class="field" style="flex: 0 1 8rem">
+      <label for="port">Port</label>
+      <input type="text" id="port" name="port" required inputmode="numeric"
+             value="{{ settings.port or '514' }}">
+    </div>
+    <div class="field" style="flex: 0 1 8rem">
+      <label for="protocol">Protocol</label>
+      <select id="protocol" name="protocol">
+        <option value="udp" {% if settings.protocol != 'tcp' %}selected{% endif %}>udp</option>
+        <option value="tcp" {% if settings.protocol == 'tcp' %}selected{% endif %}>tcp</option>
+      </select>
+    </div>
+    <button type="submit" class="primary">Send a test event</button>
+  </form>
+  <p class="hint">Every test is written to the log with your name, whether it
+    succeeded or not.</p>
+</div>
+
+{% for group in groups %}
+<div class="panel">
+  <div class="panel-head">
+    <h2>{{ group['name'] }}</h2>
+    <span class="chip">{{ group['items']|length }}</span>
+  </div>
+  {% for item in group['items'] %}
+    <article class="row" id="{{ item.id }}">
+      <div class="row-head">
+        <span class="hostname">{{ item.name }}</span>
+      </div>
+      <p class="name-note">{{ item.what }}</p>
+      {% if item.files %}
+        <div class="chips">
+          {% for path in item.files %}<span class="chip">{{ path }}</span>{% endfor %}
+        </div>
+      {% endif %}
+      {% for title, snippet in item.steps %}
+        <div class="field">
+          <label for="{{ item.id }}-{{ loop.index }}">{{ loop.index }}. {{ title }}</label>
+          <textarea id="{{ item.id }}-{{ loop.index }}" rows="{{ snippet.count('\n') + 1 }}"
+                    readonly spellcheck="false">{{ snippet }}</textarea>
+        </div>
+      {% endfor %}
+      <p class="hint"><strong>Check it worked:</strong> {{ item.verify }}</p>
+    </article>
+  {% endfor %}
+</div>
+{% endfor %}
+{% endblock %}

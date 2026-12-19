@@ -1,0 +1,7 @@
+host,brand_keywords,sector,sources,first_seen,example_url,page_title,ip,priority,label
+samplebank-kyc.example,samplebank,commercial_bank,urlscan,2026-01-05T09:00:00,https://samplebank-kyc.example/,Sample Bank KYC Update,192.0.2.10,6,
+login-samplepay.example,samplepay,payment,urlscan,2026-01-06T10:30:00,https://login-samplepay.example/,Login,192.0.2.10,4,
+samplepay99.example,samplepay,payment,urlscan,2026-01-07T11:15:00,https://samplepay99.example/,Sample Pay 99 Casino,192.0.2.10,5,
+samplebank-card.example,samplebank,commercial_bank,urlscan,2026-01-08T12:45:00,https://samplebank-card.example/,,192.0.2.10,1,
+samplebank-fans.example,samplebank,commercial_bank,urlscan,2026-01-09T08:20:00,https://samplebank-fans.example/,Fan page,192.0.2.10,0,
+samplefinance.example,samplefinance,microfinance,urlscan,2026-01-10T14:05:00,https://samplefinance.example/,Sample Finance GmbH,192.0.2.10,0,

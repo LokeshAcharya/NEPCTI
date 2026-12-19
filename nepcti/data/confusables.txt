@@ -1,0 +1,101 @@
+# Cross-script confusable map: codepoint <tab> ascii replacement.
+# Accented Latin, fullwidth and mathematical forms are handled by NFKC plus
+# combining-mark stripping, so they are not listed here.
+# Extend from the Unicode UTS #39 confusables data when wider coverage is needed.
+
+# Cyrillic, lowercase
+0430	a
+0431	b
+0432	b
+0433	r
+0435	e
+043A	k
+043C	m
+043D	h
+043E	o
+0440	p
+0441	c
+0442	t
+0443	y
+0445	x
+0455	s
+0456	i
+0458	j
+045F	u
+04BB	h
+04CF	l
+0501	d
+051B	q
+051D	w
+
+# Cyrillic, uppercase
+0410	a
+0412	b
+0415	e
+041A	k
+041C	m
+041D	h
+041E	o
+0420	p
+0421	c
+0422	t
+0423	y
+0425	x
+0405	s
+0406	i
+0408	j
+
+# Greek, lowercase
+03B1	a
+03B5	e
+03B9	i
+03BA	k
+03BD	v
+03BF	o
+03C1	p
+03C4	t
+03C5	u
+03C7	x
+
+# Greek, uppercase
+0391	a
+0392	b
+0395	e
+0397	h
+0399	i
+039A	k
+039C	m
+039D	n
+039F	o
+03A1	p
+03A4	t
+03A5	y
+03A7	x
+
+# Latin extended
+0131	i
+0142	l
+0127	h
+0138	k
+0237	j
+019A	l
+0269	i
+
+# Armenian
+0585	o
+0581	q
+
+# Cherokee
+13A2	t
+13EF	y
+13F4	b
+
+# Digit and symbol substitutions. Deliberate extension beyond UTS #39:
+# attackers use these against brand names, so they fold to the letter.
+0030	o
+0031	l
+0033	e
+0034	a
+0035	s
+0037	t
+0038	b

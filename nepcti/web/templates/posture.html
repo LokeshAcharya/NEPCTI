@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% block title %}Email posture{% endblock %}
+
+{% block content %}
+<div class="panel">
+  <div class="panel-head">
+    <h1>Can someone send email as us?</h1>
+    <span class="eyebrow">SPF, DKIM, DMARC</span>
+  </div>
+  <p class="lede">Every other rule in this tool looks for a domain an attacker
+    had to register. This page looks at a hole that needs no lookalike at all:
+    if an institution's own domain publishes no DMARC policy, anyone can send
+    mail that claims to come from that exact domain, and a receiving server has
+    nothing to reject it on.</p>
+  <p class="hint">Read from public DNS records only. Nothing is sent to any
+    institution. Run <span class="mono">nepcti posture</span> to refresh.</p>
+</div>
+
+{% if not sectors %}
+  <p class="empty">Nothing audited yet. Run <span class="mono">nepcti posture</span>.</p>
+{% else %}
+<div class="panel">
+  <h2>By sector</h2>
+  <div class="table-scroll">
+    <table>
+      <thead>
+        <tr>
+          <th>Sector</th><th class="num">Domains</th>
+          <th class="num">DMARC reject</th><th class="num">Quarantine</th>
+          <th class="num">p=none</th><th class="num">No DMARC</th>
+          <th class="num">SPF</th><th class="num">DKIM found</th>
+          <th class="num">Has MX</th><th class="num">Spoofable</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in sectors %}
+          <tr>
+            <td>{{ row.sector or 'unknown' }}</td>
+            <td class="num">{{ row.domains }}</td>
+            <td class="num">{{ row.dmarc_reject }}</td>
+            <td class="num">{{ row.dmarc_quarantine }}</td>
+            <td class="num">{{ row.dmarc_none }}</td>
+            <td class="num">{{ row.dmarc_absent }}</td>
+            <td class="num">{{ row.spf_present }}</td>
+            <td class="num">{{ row.dkim_found }}</td>
+            <td class="num">{{ row.has_mx }}</td>
+            <td class="num">{{ row.spoofable }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="hint">DKIM records sit at
+    <span class="mono">&lt;selector&gt;._domainkey.&lt;domain&gt;</span> and the
+    selector is chosen by whoever set it up, so it cannot be enumerated. A domain
+    missing from that column may still sign its mail with a selector this tool
+    did not try. The DMARC and SPF columns have no such limitation.</p>
+</div>
+
+<div class="panel">
+  <div class="panel-head">
+    <h2>{{ rows|length }} domain{{ '' if rows|length == 1 else 's' }}</h2>
+    <nav class="tabs">
+      <a href="{{ url_for('posture_page') }}" {% if not filter_spoofable %}aria-current="page"{% endif %}>All</a>
+      <a href="{{ url_for('posture_page', spoofable='yes') }}" {% if filter_spoofable == 'yes' %}aria-current="page"{% endif %}>Spoofable</a>
+      <a href="{{ url_for('posture_page', spoofable='no') }}" {% if filter_spoofable == 'no' %}aria-current="page"{% endif %}>Protected</a>
+      <a href="{{ url_for('posture_page', spoofable='unknown') }}" {% if filter_spoofable == 'unknown' %}aria-current="page"{% endif %}>Unknown</a>
+    </nav>
+  </div>
+  <div class="rows">
+    {% for row in rows %}
+      {% set tone = {'yes': 'block', 'partly': 'alert', 'no': 'allow', 'unknown': 'monitor'}[row.spoofable] %}
+      <article class="row {{ tone }}">
+        <div class="row-head">
+          <span class="pill {{ tone }}">
+            {% if row.spoofable == 'yes' %}spoofable
+            {% elif row.spoofable == 'partly' %}partly
+            {% elif row.spoofable == 'no' %}protected
+            {% else %}unknown{% endif %}
+          </span>
+          <span class="hostname">{{ row.domain }}</span>
+          <span class="chips">
+            <span class="chip">{{ row.brand_id or '' }}</span>
+            <span class="chip">{{ row.sector or '' }}</span>
+            <span class="chip">dmarc {{ row.dmarc_policy or 'absent' }}</span>
+            <span class="chip">spf {{ row.spf_policy or 'absent' }}</span>
+            {% if row.dkim_selectors %}<span class="chip">dkim {{ row.dkim_selectors }}</span>{% endif %}
+            {% if row.mta_sts %}<span class="chip">mta-sts</span>{% endif %}
+          </span>
+        </div>
+        {% if row.dmarc_problems or row.spf_problems %}
+          <ul class="findings">
+            {% for problem in (row.dmarc_problems ~ ' | ' ~ row.spf_problems).split(' | ') %}
+              {% if problem.strip() %}
+                <li><span class="rule-id">·</span><span class="reason">{{ clean(problem) }}</span></li>
+              {% endif %}
+            {% endfor %}
+          </ul>
+        {% endif %}
+        {% if row.lookups_complete == 0 %}
+          <p class="hint">Some lookups did not complete, so this is counted as
+            unknown rather than as missing. {{ clean(row.notes)[:200] }}</p>
+        {% endif %}
+      </article>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
+{% endblock %}

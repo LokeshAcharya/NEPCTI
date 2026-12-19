@@ -1,0 +1,39 @@
+{# The same decision form, inside a queue row. Ids are made unique per row so
+   each label stays bound to its own control. #}
+<form method="post" action="{{ url_for('decide') }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <input type="hidden" name="host" value="{{ item.host }}">
+  <input type="hidden" name="back" value="{{ request.full_path }}">
+
+  <div class="inline-form">
+    <div class="field" style="flex: 0 1 11rem">
+      <label for="label-{{ idx }}">Confirm as</label>
+      <select id="label-{{ idx }}" name="label">
+        <option value="suspicious">suspicious</option>
+        <option value="phishing">phishing (flags for blocking)</option>
+        <option value="brand_abuse">brand abuse</option>
+        <option value="phishing_other_target">phishing, another target</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="reason-{{ idx }}">Reason</label>
+      <input type="text" id="reason-{{ idx }}" name="reason" maxlength="400"
+             autocomplete="off" placeholder="Required to reject">
+    </div>
+    <button type="submit" name="choice" value="confirm" class="primary">Confirm</button>
+    <button type="submit" name="choice" value="reject" class="danger">Reject</button>
+  </div>
+  <details class="more">
+    <summary>Reject options</summary>
+    <div class="actions">
+      <span class="check-row">
+        <input type="checkbox" id="trust-{{ idx }}" name="trust" value="1">
+        <label for="trust-{{ idx }}">Also add to trusted names, so it is never flagged again</label>
+      </span>
+      <span class="check-row">
+        <input type="checkbox" id="subtree-{{ idx }}" name="subtree" value="1">
+        <label for="subtree-{{ idx }}">including its subdomains</label>
+      </span>
+    </div>
+  </details>
+</form>

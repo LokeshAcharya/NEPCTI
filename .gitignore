@@ -1,0 +1,9 @@
+# Local data: the database, the cookie signing key, the output files
+/data/
+# API keys
+/config/credentials.json
+/.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/

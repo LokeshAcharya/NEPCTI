@@ -1,0 +1,40 @@
+id: IR-07
+question: Is the same infrastructure being used against several institutions?
+rationale: >
+  Nepal's financial sector is small enough that one operator's infrastructure
+  appears across many institutions at once. In the research, a single address
+  served 318 hosts across 20 brands. A finding of this shape belongs to the
+  sector, not to one bank.
+owner: Head of Information Security
+priority: 2
+protects: [sector, institution]
+asset_scope:
+  types: [domain, peer]
+selectors:
+  - generator: lookalike
+  - generator: identity
+fixtures:
+  - name: one of our own domains, whose address is the thing grouped
+    value: nabilbank.com
+    type: domain
+    satisfies: true
+  - name: a domain nobody here holds
+    value: an-unrelated-shop.example
+    type: domain
+    satisfies: false
+# One example this requirement should reach and one it should not. A
+# requirement whose selectors reach nothing looks exactly like a quiet
+# week, which is the failure this framework exists to avoid.
+needs:
+  - dns_evidence
+# Why these and not whatever accepts the selector: the grouping is computed from addresses this tool resolved itself.
+connectors: [dns]
+enrichment: [dns_a, cluster]
+schedule: weekly
+acceptance: >
+  Hosting clusters have been recomputed within the last 7 days and any cluster
+  spanning more than one institution has been reviewed.
+severity:
+  - {when: cluster_spans_institutions, level: medium}
+outputs: [queue, report]
+recommended: true

@@ -1,0 +1,16 @@
+{# How a hostname is shown anywhere in the console.
+
+   The punycode form is the authoritative one, shown first, exactly as a browser
+   does. If the readable form differs, it is shown second and marked, because
+   the readable form is the deception: nаbilbank.com with a Cyrillic a looks
+   identical to the real thing in a sentence. #}
+{% macro show(analysis, size='') %}
+  <div class="hostname {{ size }}">{{ analysis.host_ascii or analysis.host }}</div>
+  {% if analysis.host_unicode and analysis.host_unicode != (analysis.host_ascii or analysis.host) %}
+    <div class="reads-as">
+      <span class="eyebrow">Reads on screen as</span>
+      <span class="glyphs">{{ analysis.host_unicode }}</span>
+      <span>Shown above in its punycode form, which is what a resolver sees.</span>
+    </div>
+  {% endif %}
+{% endmacro %}

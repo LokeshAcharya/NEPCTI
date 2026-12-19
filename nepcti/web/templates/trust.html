@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% block title %}Trusted names{% endblock %}
+
+{% block content %}
+<div class="panel">
+  <div class="panel-head">
+    <h1>Trusted names</h1>
+    <nav class="tabs">
+      <a href="{{ url_for('trust_list', kind='legitimate') }}"
+         {% if kind == 'legitimate' %}aria-current="page"{% endif %}>Known legitimate</a>
+      <a href="{{ url_for('trust_list', kind='permitted') }}"
+         {% if kind == 'permitted' %}aria-current="page"{% endif %}>Permitted per machine</a>
+    </nav>
+  </div>
+  {% if kind == 'legitimate' %}
+    <p class="note">Real names that must never be blocked, such as Nepal Rastra Bank portals, the clearing house and core banking vendors. A trusted name overrides every rule.</p>
+  {% else %}
+    <p class="lede">The default-deny list for one class of machine. A payment or
+      SWIFT workstation reaches only what is on this list and nothing else.</p>
+  {% endif %}
+</div>
+
+<div class="panel">
+  <h2>Add a name</h2>
+  <form method="post" action="{{ url_for('trust_add') }}" class="rows">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="kind" value="{{ kind }}">
+    <div class="inline-form">
+      <div class="field">
+        <label for="domain">Domain</label>
+        <input type="text" id="domain" name="domain" required spellcheck="false"
+               autocapitalize="off" autocomplete="off" placeholder="nchl.com.np">
+      </div>
+      {% if kind == 'permitted' %}
+        <div class="field" style="flex: 0 1 14rem">
+          <label for="scope">Class of machine</label>
+          <select id="scope" name="scope">
+            {% for name in asset_classes %}<option value="{{ name }}">{{ name }}</option>{% endfor %}
+          </select>
+        </div>
+      {% endif %}
+      <div class="field">
+        <label for="reason">Why</label>
+        <input type="text" id="reason" name="reason" required maxlength="400"
+               autocomplete="off" placeholder="Vendor the bank uses for VoIP">
+        <span class="hint">Written to the log with your name and the time.</span>
+      </div>
+    </div>
+    <div class="actions">
+      <span class="check-row">
+        <input type="checkbox" id="subtree" name="subtree" value="1">
+        <label for="subtree">Trust everything below it too</label>
+      </span>
+      <button type="submit" class="primary">Add</button>
+    </div>
+    <p class="hint">If a rule is currently firing on this name, adding it is
+      recorded as an exception and the rule stays visible on the verdict.</p>
+  </form>
+</div>
+
+<div class="panel">
+  <div class="panel-head">
+    <h2>{{ rows|length }} entr{{ 'y' if rows|length == 1 else 'ies' }}</h2>
+  </div>
+  {% if rows %}
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Domain</th><th>Subdomains</th><th>Scope</th><th>Source</th>
+            <th>Added by</th><th>When</th><th>Why</th><th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in rows %}
+            <tr>
+              <td class="mono">{{ row.domain }}</td>
+              <td>{{ 'yes' if row.subtree else 'no' }}</td>
+              <td class="mono">{{ row.scope }}</td>
+              <td class="mono">{{ row.source or '' }}</td>
+              <td>{{ clean(row.added_by or '') }}</td>
+              <td class="mono">{{ (row.added_at or '')[:10] }}</td>
+              <td>{{ clean(row.note or '') }}</td>
+              <td>
+                {% if row.source != 'official' %}
+                  <form method="post" action="{{ url_for('trust_remove') }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="domain" value="{{ row.domain }}">
+                    <input type="hidden" name="kind" value="{{ row.kind }}">
+                    <input type="hidden" name="scope" value="{{ row.scope }}">
+                    <button type="submit" class="quiet">Remove</button>
+                  </form>
+                {% else %}
+                  <span class="chip">official</span>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="empty">Nothing on this list yet.</p>
+  {% endif %}
+</div>
+{% endblock %}

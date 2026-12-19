@@ -1,0 +1,50 @@
+id: IR-10
+question: Does our exposure change around festivals and paydays?
+rationale: >
+  The NIC Asia SWIFT incident of 2017 took place during Tihar, when staffing is
+  thin and transaction volumes are high. If lookalike activity clusters around
+  Dashain and Tihar, monitoring and staffing should follow it. The date used is
+  first seen, taken from certificate transparency and from the first DNS answer,
+  because registration dates are unavailable for .ph and reachable for .np only
+  through the registry's own web lookup. First seen is later than registration
+  and therefore conservative: it can understate how early a campaign was
+  prepared, and never overstate it.
+owner: Head of Information Security
+priority: 3
+protects: [institution, sector]
+asset_scope:
+  types: [domain, brand, product]
+  # `product` added 30 November 2026. The keyword generator consumes brand
+  # and product, and the 196 brand keywords are product assets, so a scope
+  # without product left this requirement searching full legal names like
+  # "nabil bank ltd.", which match no hostname. Found by this
+  # requirement's own fixtures on their first run.
+selectors:
+  - generator: lookalike
+  - generator: keyword
+fixtures:
+  - name: a lookalike of a protected domain
+    value: nabilbank-dashain.com
+    type: domain
+    satisfies: true
+  - name: a seasonal name with no brand of ours
+    value: dashain-offers.example
+    type: domain
+    satisfies: false
+# One example this requirement should reach and one it should not. A
+# requirement whose selectors reach nothing looks exactly like a quiet
+# week, which is the failure this framework exists to avoid.
+needs:
+  - lookalike_discovery
+  - certificate_evidence
+# Why these and not whatever accepts the selector: the same discovery as IR-01, counted over time rather than per finding.
+connectors: auto
+enrichment: [cert, dns_a]
+schedule: monthly
+acceptance: >
+  First seen dates have been compared against the festival calendar within the
+  last 30 days.
+severity:
+  - {when: clustering_detected, level: low}
+outputs: [report]
+recommended: false

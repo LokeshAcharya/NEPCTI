@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Institutions{% endblock %}
+
+{% block content %}
+<div class="panel">
+  <div class="panel-head">
+    <h1>Institutions</h1>
+    <nav class="tabs">
+      <a href="{{ url_for('brands_page') }}" {% if not sector %}aria-current="page"{% endif %}>All</a>
+      {% for name in sectors %}
+        <a href="{{ url_for('brands_page', sector=name) }}"
+           {% if sector == name %}aria-current="page"{% endif %}>{{ name }}</a>
+      {% endfor %}
+    </nav>
+  </div>
+  <p class="note">The institutions this tool protects. One with no official domain cannot be protected, because there is nothing for a lookalike to imitate.</p>
+</div>
+
+<div class="panel">
+  <div class="table-scroll">
+    <table>
+      <thead>
+        <tr><th>Id</th><th>Institution</th><th>Sector</th>
+          <th class="num">Domains</th><th class="num">Lookalikes</th>
+          <th class="num">Registered</th><th class="num">Indicators</th></tr>
+      </thead>
+      <tbody>
+        {% for row in rows %}
+          <tr>
+            <td class="mono"><a href="{{ url_for('brand_page', brand_id=row.id) }}">{{ row.id }}</a></td>
+            <td>{{ row.name }}</td>
+            <td>{{ row.sector }}</td>
+            <td class="num">
+              {% if row.domains %}{{ row.domains }}{% else %}
+                <span class="pill alert">none</span>{% endif %}
+            </td>
+            <td class="num">{{ row.variants }}</td>
+            <td class="num">{% if row.registered %}<strong>{{ row.registered }}</strong>
+              {% else %}0{% endif %}</td>
+            <td class="num">{{ row.indicators }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="hint">Registered means the tool generated that lookalike and then
+    found it resolving. It is not a verdict: nobody has reviewed it.</p>
+</div>
+{% endblock %}

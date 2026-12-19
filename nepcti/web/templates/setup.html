@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Set up an account{% endblock %}
+
+{% block content %}
+<div class="centred">
+  <div class="panel card-narrow">
+    <span class="brand"><span class="brand-mark">NepCTI</span></span>
+    <h1>No account yet</h1>
+    <p class="lede">Create one from the command line, then reload this page.
+      Passwords are not set through the browser, so a console left reachable on
+      a network cannot be claimed by whoever finds it first.</p>
+    <div class="field">
+      <label for="cmd">Run this in the tool directory</label>
+      <input type="text" id="cmd" value="python3 -m nepcti.cli passwd --user you" readonly>
+    </div>
+  </div>
+</div>
+{% endblock %}

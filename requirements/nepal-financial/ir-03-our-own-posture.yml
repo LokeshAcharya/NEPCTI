@@ -1,0 +1,42 @@
+id: IR-03
+question: Can anyone send mail claiming to be us?
+rationale: >
+  SPF, DKIM and DMARC decide whether a stranger can send mail in the
+  institution's name. This needs no attacker to be useful and it is fixed
+  in-house in an afternoon. Measured across the sector, 31 of 80 domains could
+  be spoofed, and microfinance fared worse than banks.
+owner: IT Operations
+priority: 1
+protects: [customers, staff, institution]
+asset_scope:
+  types: [domain, mail_domain]
+selectors:
+  - generator: identity
+fixtures:
+  - name: one of our own domains
+    value: nabilbank.com
+    type: domain
+    satisfies: true
+  - name: somebody else's domain
+    value: an-unrelated-shop.example
+    type: domain
+    satisfies: false
+# One example this requirement should reach and one it should not. A
+# requirement whose selectors reach nothing looks exactly like a quiet
+# week, which is the failure this framework exists to avoid.
+needs:
+  - mail_posture
+# Why these and not whatever accepts the selector: SPF, DKIM and DMARC on our own domains. No discovery source is involved,
+# which is why this requirement looked covered by eight connectors before.
+connectors: [dns]
+enrichment: [dns_txt]
+schedule: weekly
+acceptance: >
+  Every owned domain has an SPF, DKIM and DMARC assessment no more than
+  7 days old.
+severity:
+  - {when: no_dmarc_policy, level: high}
+  - {when: dmarc_p_none, level: medium}
+  - {when: no_spf, level: high}
+outputs: [report]
+recommended: true

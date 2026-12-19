@@ -1,0 +1,286 @@
+{% extends "base.html" %}
+{% block title %}Review{% endblock %}
+{% block content %}
+
+<h1>Review</h1>
+
+<p class="lede">
+  Names that might be imitating one of your institutions. Confirm the real
+  threats and reject the rest. Nothing is blocked until you confirm it.
+</p>
+
+<p class="filters">
+  {% for key, label, endpoint in states %}
+  <a href="{{ url_for(endpoint) }}"
+     {% if key == state %}aria-current="page"{% endif %}>{{ label }}{%
+     if key == 'decide' %} ({{ decide_total }}){% elif key == 'triage' %} ({{ triage_total }}){% elif key == 'decided'
+     %} ({{ decided_total }}){% endif %}</a>
+  {% endfor %}
+</p>
+
+{% if state == 'triage' %}
+
+<p class="note">
+  Everything collected that no rule has flagged yet, grouped by the question
+  that asked for it, with what its DNS check showed. A name is held here until
+  a person decides, rather than being called harmless.
+  {% if matching > total %}
+  Showing {{ total }} of {{ matching }}.
+  <a href="{{ url_for('decision_queue', priority=priority or none, all='1') }}">Show all {{ matching }}</a>.
+  {% endif %}
+</p>
+
+<p class="filters">
+  <a href="{{ url_for('decision_queue') }}"
+     {% if not priority %}aria-current="page"{% endif %}>Everything</a>
+  <a href="{{ url_for('decision_queue', priority='high') }}"
+     {% if priority == 'high' %}aria-current="page"{% endif %}>Urgent</a>
+  <a href="{{ url_for('decision_queue', priority='medium') }}"
+     {% if priority == 'medium' %}aria-current="page"{% endif %}>Worth a look</a>
+  <a href="{{ url_for('decision_queue', priority='low') }}"
+     {% if priority == 'low' %}aria-current="page"{% endif %}>Can wait</a>
+</p>
+
+{% if not groups %}
+<section class="panel">
+  <h2>Nothing here yet</h2>
+  <p>
+    Start a collection run from Questions (or <code>nepcti run --due</code>),
+    then run <code>nepcti enrich</code> to check the names it finds.
+  </p>
+</section>
+{% endif %}
+
+
+
+{% for group in groups %}
+<section class="panel">
+  <p class="eyebrow">{{ group['id'] if group['id'] != '(no requirement)' else 'Not linked to a question' }}</p>
+  <h2>{{ group['question'][:1]|upper }}{{ group['question'][1:] }}</h2>
+  <table class="triage">
+    <thead>
+      <tr>
+        <th>Name</th><th>Why it is here</th><th class="num">Model score</th>
+        <th>Mail exchanger</th><th class="num">Seen</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for item in group['items'] %}
+      <tr>
+        <td>
+          <a class="hostlink" href="{{ url_for('observation_page', observation_id=item.id) }}"><code>{{ item.host }}</code></a>
+          {% if item.platform %}<br><span class="note">on {{ item.platform }}</span>{% endif %}
+        </td>
+        <td>
+          <span class="state state-{{ item['class'] }}">{{ item['priority'] }}</span>
+          <span title="{{ item['meaning'] }}">{{ item['meaning']|short_reason }}</span>
+          {% if item['incomplete'] %}<br><span class="hint">not fully checked yet</span>{% endif %}
+        </td>
+        <td class="num">{% if item.model_score is not none %}<span class="mscore{% if item.model_score >= 0.5 %} mscore-high{% endif %}">{{ '%.2f'|format(item.model_score) }}</span>{% else %}-{% endif %}</td>
+        <td title="{{ item.exchangers|join(', ') }}">{% if item.exchangers %}{{ item.exchangers[0] }}{% if item.exchangers|length > 1 %}<span class="more"> +{{ item.exchangers|length - 1 }} more</span>{% endif %}{% else %}-{% endif %}</td>
+        <td class="num">{{ (item.first_seen or '')[:10] }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endfor %}
+
+{% if shared %}
+<details class="panel fold">
+  <summary><h2>Shared infrastructure</h2>
+    <span class="hint">Names that use the same address, nameserver or mail server</span></summary>
+  <p class="note">
+    One address serving lookalikes of several institutions is one campaign,
+    not many separate findings. Many of these are ordinary hosting providers.
+  </p>
+  <table>
+    <thead>
+      <tr><th>Shared</th><th class="num">Names</th><th class="num">Institutions</th>
+        <th>Why they group</th></tr>
+    </thead>
+    <tbody>
+      {% for group in shared %}
+      <tr>
+        <td><code>{{ group.shared }}</code></td>
+        <td class="num">{{ group.members }}</td>
+        <td class="num">{{ group.distinct_owners }}</td>
+        <td>{{ group.reason }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</details>
+{% endif %}
+
+{% elif state == 'decide' %}
+
+<div class="panel">
+  <div class="panel-head">
+    <h2>Flagged by the rules</h2>
+    <form method="get" action="{{ url_for('review_queue') }}" class="inline-form">
+      <div class="field" style="flex: 0 1 12rem">
+        <label for="asset">Judge for which machines</label>
+        <select id="asset" name="asset" onchange="this.form.submit()">
+          {% for name in asset_classes %}
+            <option value="{{ name }}" {% if name == asset %}selected{% endif %}>{{ name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <noscript><button type="submit">Apply</button></noscript>
+    </form>
+  </div>
+  <p class="lede">Strongest evidence first. Each name says why the rules flagged it.
+    Keys: <kbd>j</kbd> and <kbd>k</kbd> move between names, <kbd>/</kbd> searches.</p>
+  <p class="hint">
+    {% if waiting %}
+      Showing {{ items|length }} of {{ waiting }}.
+      {% if not show_all and waiting > items|length %}
+      <a href="{{ url_for('review_queue', asset=asset, all='1') }}">Show all {{ waiting }}</a>.
+      {% endif %}
+    {% endif %}
+  </p>
+</div>
+
+{% if claims %}
+<div class="panel">
+  <div class="panel-head">
+    <h2>Claims from channels and leak sites</h2>
+    <span class="eyebrow">For reading only, never exported</span>
+  </div>
+  <p class="note">
+    What someone posted, not proof. The grade is the Admiralty scale: a letter
+    for how reliable the source is, a number for how believable the claim is.
+  </p>
+  <table>
+    <thead>
+      <tr><th>Grade</th><th>Reads as</th><th>What is claimed</th>
+        <th>About</th><th>Source</th></tr>
+    </thead>
+    <tbody>
+      {% for claim in claims %}
+      <tr>
+        <td><code>{{ claim.admiralty }}</code></td>
+        <td>{{ claim.estimative }}</td>
+        <td>{{ claim.claim_type }}</td>
+        <td>
+          {{ claim.asset_id or 'not resolved' }}
+          {% if claim.ambiguous %}<br><span class="note">the name is shared by
+          more than one institution, so this cannot be attributed to a
+          sector</span>{% endif %}
+        </td>
+        <td class="mono">{{ clean(claim.source or '') }}<br>
+          <span class="note">{{ clean(claim.ref or '') }}</span></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+
+{% if items %}
+  <div class="rows">
+    {% for item in items %}
+      <article class="row {{ item.action }}" tabindex="-1" data-queue-row>
+        <div class="row-head">
+          <span class="pill {{ item.action }}">{{ item.action }}</span>
+          <span class="hostname">{{ item.host }}</span>
+          {% if item.reasons and item.reasons[0].startswith('recorded as watchlist') %}<span class="source source-off">on the watchlist</span>{% endif %}
+
+        </div>
+        {% if item.reasons %}
+          <ul class="findings">
+            {% for reason in (item.reasons|reject('match', '^recorded as ')|list)[:3] %}
+              <li class="plain"><span class="reason">{{ clean(reason) }}</span></li>
+            {% endfor %}
+          </ul>
+        {% endif %}
+        <div class="actions">
+          <a href="{{ url_for('check', q=item.host, asset=asset) }}">See all the evidence</a>
+        </div>
+        {% with verdict = None, idx = loop.index %}{% include "_decide_row.html" %}{% endwith %}
+      </article>
+    {% endfor %}
+  </div>
+{% else %}
+  <p class="empty">Nothing is waiting. Every flagged name has been decided.</p>
+{% endif %}
+
+{% else %}
+
+<div class="panel">
+  <div class="panel-head">
+    <h2>Decided</h2>
+    <p class="filters">
+      <a href="{{ url_for('indicators_page', kind='indicator') }}"
+         {% if kind == 'indicator' %}aria-current="page"{% endif %}>Confirmed threats
+         ({{ kind_counts.get('indicator', 0) }})</a>
+      <a href="{{ url_for('indicators_page', kind='watchlist') }}"
+         {% if kind == 'watchlist' %}aria-current="page"{% endif %}>Watched lookalikes
+         ({{ kind_counts.get('watchlist', 0) }})</a>
+    </p>
+  </div>
+  <form method="get" action="{{ url_for('indicators_page') }}" class="inline-form">
+    <input type="hidden" name="kind" value="{{ kind }}">
+    <div class="field">
+      <label for="q">Search by name</label>
+      <input type="search" id="q" name="q" value="{{ q }}" spellcheck="false"
+             autocapitalize="off" autocomplete="off">
+    </div>
+    <div class="field" style="flex: 0 1 12rem">
+      <label for="status">Status</label>
+      <select id="status" name="status">
+        <option value="">any</option>
+        {% for name in ('active', 'stale', 'retired') %}
+          <option value="{{ name }}" {% if status == name %}selected{% endif %}>{{ name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <button type="submit" class="primary">Filter</button>
+  </form>
+  <p class="hint">"Stale" means not seen recently. It is still blocked until a person retires it.</p>
+</div>
+
+<div class="panel">
+  <div class="panel-head">
+    <h2>{{ rows|length }} shown</h2>
+  </div>
+  {% if rows %}
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr><th>Name</th><th>Label</th><th>Confidence</th><th>Blocking</th>
+            <th>Status</th><th>Detected by</th><th>Brand</th><th>Due</th><th></th></tr>
+        </thead>
+        <tbody>
+          {% for row in rows %}
+            <tr>
+              <td class="mono">{{ row.host }}</td>
+              <td>{{ row.label or '' }}</td>
+              <td>{{ row.confidence or '' }}</td>
+              <td>
+                {% if row.to_ids %}<span class="pill block">yes</span>
+                {% else %}<span class="chip">no</span>{% endif %}
+              </td>
+              <td>
+                {% if row.status == 'stale' %}<span class="pill alert">stale</span>
+                {% elif row.status == 'retired' %}<span class="chip">retired</span>
+                {% else %}<span class="pill allow">active</span>{% endif %}
+              </td>
+              <td class="mono">{{ row.detected_by or '' }}</td>
+              <td class="mono">{{ row.target_id or '' }}</td>
+              <td class="mono">{{ (row.expires_at or '')[:10] }}</td>
+              <td><a href="{{ url_for('check', q=row.host) }}">Check</a></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="empty">Nothing matches.</p>
+  {% endif %}
+</div>
+
+{% endif %}
+
+{% endblock %}

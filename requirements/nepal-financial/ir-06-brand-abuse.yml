@@ -1,0 +1,41 @@
+id: IR-06
+question: Is our brand being used for abuse that is not phishing?
+rationale: >
+  Gambling, loan and investment scams use a financial brand for credibility
+  without ever collecting a password. It is a legal and reputational problem
+  rather than a blocking one, so it needs a different output. Five of the
+  thirteen indicators found in the research were of this kind.
+owner: Legal and Compliance
+priority: 2
+protects: [customers, institution]
+asset_scope:
+  types: [brand, product]
+selectors:
+  - generator: keyword
+  - generator: combosquat
+fixtures:
+  - name: a brand keyword inside a name
+    value: esewa99.example.com
+    type: domain
+    satisfies: true
+  - name: no brand of ours in it
+    value: an-unrelated-shop.example
+    type: domain
+    satisfies: false
+# One example this requirement should reach and one it should not. A
+# requirement whose selectors reach nothing looks exactly like a quiet
+# week, which is the failure this framework exists to avoid.
+needs:
+  - lookalike_discovery
+  - text_mentions
+  - web_search
+# Why these and not whatever accepts the selector: abuse that is not phishing shows up as a live site or as prose, which is
+# why this one needs the text sources and not only the name sources.
+connectors: auto
+enrichment: [dns_a, cert]
+schedule: weekly
+acceptance: Every brand keyword has been searched within the last 14 days.
+severity:
+  - {when: brand_in_gambling_context, level: medium}
+outputs: [queue, takedown, report]
+recommended: true

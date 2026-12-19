@@ -1,0 +1,364 @@
+{% extends "base.html" %}
+{% block title %}Questions{% endblock %}
+{% block content %}
+<h1>What we watch for</h1>
+<p class="lede">
+  Each question is something your institution wants to know. The tool only
+  collects what a switched-on question asks for, and says plainly when no
+  source can answer one.
+</p>
+
+
+<section class="panel steps" aria-labelledby="steps-title">
+  <h2 id="steps-title">Tell the tool what to look for</h2>
+  <ol class="steplist">
+    <li>
+      <span class="step-n" aria-hidden="true">1</span>
+      <div class="step-body">
+        <h3>Upload a question file</h3>
+        <p class="hint">A <code>.yml</code> file, or a <code>.zip</code> of several. Each
+          file is one question and says which kinds of source can answer it.
+          Start from the sample pack in <code>tool/requirements/nepal-financial/</code>.</p>
+        <form method="post" action="{{ url_for('requirements_upload') }}"
+              enctype="multipart/form-data" class="inline-form">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="field">
+            <label for="pack">Question file</label>
+            <input type="file" id="pack" name="pack" accept=".yml,.yaml,.zip" required>
+          </div>
+          <div class="field" style="flex: 0 1 12rem">
+            <label for="pack_name">Pack name (optional)</label>
+            <input type="text" id="pack_name" name="pack_name" maxlength="60"
+                   placeholder="from the file name">
+          </div>
+          <button type="submit" class="primary">Upload</button>
+        </form>
+      </div>
+    </li>
+    <li>
+      <span class="step-n" aria-hidden="true">2</span>
+      <div class="step-body">
+        <h3>Switch on the questions you want answered</h3>
+        <p class="hint">Uploaded questions arrive switched off, so a file never starts
+          collecting by itself. Use the buttons in the list below.</p>
+      </div>
+    </li>
+    <li>
+      <span class="step-n" aria-hidden="true">3</span>
+      <div class="step-body">
+        <h3>Collect</h3>
+        <p class="hint">Asks every collector a switched-on question needs. Sources limit
+          how fast they can be asked, so the run stops at the time you set.</p>
+        <form method="post" action="{{ url_for('requirements_run') }}" class="inline-form">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="field" style="flex: 0 1 10rem">
+            <label for="minutes">Stop after (minutes)</label>
+            <input type="number" id="minutes" name="minutes" value="10" min="1" max="120">
+          </div>
+          <button type="submit" class="primary" {% if run_state and run_state.running %}disabled{% endif %}>
+            {% if run_state and run_state.running %}Collecting...{% else %}Collect now{% endif %}
+          </button>
+        </form>
+  {% if run_state and (run_state.running or run_state.finished_at or run_state.error) %}
+  <dl class="facts">
+    <dt>State</dt>
+    <dd>{% if run_state.running %}running since {{ run_state.started_at }}
+        {% elif run_state.error %}stopped: {{ clean(run_state.error) }}
+        {% else %}finished at {{ run_state.finished_at }}{% endif %}</dd>
+    {% if run_state.planned %}<dt>Searches planned</dt><dd>{{ run_state.planned }}</dd>{% endif %}
+    {% if run_state.actor %}<dt>Started by</dt><dd>{{ clean(run_state.actor) }}</dd>{% endif %}
+  </dl>
+  {% endif %}
+      </div>
+    </li>
+  </ol>
+</section>
+
+{% if not board %}
+<section class="panel">
+  <h2>Nothing loaded yet</h2>
+  <p>Load the sample pack, then enable what applies to this institution:</p>
+  <pre><code>nepcti requirement --load requirements/nepal-financial
+nepcti requirement --enable IR-02 --note "why"</code></pre>
+</section>
+{% endif %}
+
+{% if board %}
+{% set words = {'covered': ('✓', 'Answered', 'st-ok'), 'ok': ('✓', 'Answered', 'st-ok'),
+  'partial': ('◆', 'Partly answered', 'st-susp'), 'stale': ('◆', 'Overdue', 'st-susp'),
+  'uncovered': ('▲', 'No source can answer', 'st-phish'), 'failed': ('▲', 'Failed', 'st-phish'),
+  'disabled': ('○', 'Switched off', 'st-other')} %}
+<section class="panel">
+  <div class="zone-head">
+    <h2>Questions</h2>
+    <span class="hint">{{ board|selectattr('enabled')|list|length }} of {{ board|length }} switched on</span>
+  </div>
+  <table class="questions">
+    <thead>
+      <tr><th>Question</th><th>Collects from</th><th>State</th><th class="num">Found</th><th></th></tr>
+    </thead>
+    <tbody>
+      {% for row in board %}
+      {% set w = words.get(row.status, ('·', row.status, 'st-other')) %}
+      <tr>
+        <td>
+          <span class="qid">{{ row.id }}</span>
+          <strong>{{ row.question }}</strong>
+          {% if row.reasons %}
+          <details class="more"><summary>Why {{ w[1]|lower }}?</summary>
+            <ul class="reasons">{% for reason in row.reasons %}<li>{{ reason }}</li>{% endfor %}</ul>
+          </details>
+          {% endif %}
+        </td>
+        <td>
+          {% if row.connectors %}
+          <span class="sourcegrid">
+          {% for cid in row.connectors %}{% set c = collectors.get(cid) %}
+            <span class="source {{ 'source-on' if c and c.configured else 'source-off' }}"
+              title="{{ (c.name if c else cid) ~ ('' if c and c.configured else ': not set up') }}">{{ '✓' if c and c.configured else '○' }} {{ cid|srcname }}</span>
+          {% endfor %}
+          </span>
+          {% else %}<span class="hint">no collector can answer this yet</span>{% endif %}
+          <span class="hint asked">asked by {{ row.owner }}</span>
+        </td>
+        <td><span class="status {{ w[2] }}"><span class="shape" aria-hidden="true">{{ w[0] }}</span>{{ w[1] }}</span>
+          {% if row.id in due %}<br><span class="hint">due to run</span>{% endif %}</td>
+        <td class="num">{{ answers.get(row.id, 0) }}</td>
+        <td>
+          <form method="post"
+                action="{{ url_for('requirements_enable', requirement_id=row.id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="enabled" value="{{ '0' if row.enabled else '1' }}">
+            <button type="submit" class="quiet">
+              {{ 'Switch off' if row.enabled else 'Switch on' }}
+            </button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endif %}
+
+
+<details class="panel fold">
+  <summary><h2>Collection details</h2>
+    <span class="hint">What was found, how each search ended, recent runs and coverage</span></summary>
+
+<section class="panel">
+  <h2>What collection found</h2>
+  {% if observations %}
+  <table>
+    <thead><tr><th>Kind</th><th class="num">Count</th></tr></thead>
+    <tbody>
+      {% for kind, states in observations.items() %}
+      <tr><td>{{ kind }}</td><td class="num">{{ states.values() | sum }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p>Nothing collected yet. Run <code>nepcti run --due</code>.</p>
+  {% endif %}
+</section>
+
+{% if shared %}
+<section class="panel">
+  <h2>Infrastructure serving more than one institution</h2>
+  <p>
+    One address or nameserver reached from several names. This is what IR-07
+    asks, and a finding of this shape belongs to the sector rather than to any
+    one institution: a single hosting compromise reaches all of them.
+  </p>
+  <table>
+    <thead>
+      <tr><th>Kind</th><th>Shared by</th><th class="num">Institutions</th>
+          <th>Names</th></tr>
+    </thead>
+    <tbody>
+      {% for row in shared %}
+      <tr>
+        <td>{{ row.type }}</td>
+        <td><code>{{ row.value }}</code></td>
+        <td class="num">{{ row.owners }}</td>
+        <td>{{ row.names }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endif %}
+
+<section class="panel">
+  <h2>How queries ended</h2>
+  {% if statuses %}
+  <table>
+    <thead><tr><th>Outcome</th><th class="num">Count</th><th>What it means</th></tr></thead>
+    <tbody>
+      {% for row in statuses %}
+      <tr>
+        <td><code>{{ row.status }}</code></td>
+        <td class="num">{{ row.n }}</td>
+        <td>
+          {% if row.status == 'ok' %}the source answered and found something
+          {% elif row.status == 'empty_verified' %}a real absence, from a source proven to be answering
+          {% elif row.status == 'empty_unverified' %}nothing came back, and the source could not prove it was working
+          {% elif row.status == 'rate_limited' %}the source asked us to slow down
+          {% else %}the query failed{% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <p class="note">
+    The two kinds of empty are kept apart deliberately. An unverified empty is
+    never treated as a zero and never cached, because a source that is broken
+    would otherwise look like one that is quiet.
+  </p>
+  {% else %}
+  <p>No queries yet.</p>
+  {% endif %}
+</section>
+
+<section class="panel">
+  <h2>Recent runs</h2>
+  {% if runs %}
+  <table>
+    <thead>
+      <tr><th>Run</th><th>Started</th><th>State</th>
+          <th class="num">Queries</th><th class="num">Observations</th></tr>
+    </thead>
+    <tbody>
+      {% for run in runs %}
+      <tr>
+        <td><code>{{ run.id }}</code></td>
+        <td>{{ run.started_at }}</td>
+        <td><span class="state state-{{ run.status }}">{{ run.status }}</span></td>
+        <td class="num">{{ run.issued }}</td>
+        <td class="num">{{ run.observations }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p>No runs yet.</p>
+  {% endif %}
+</section>
+<section class="panel">
+  <h2>Triage</h2>
+  <p class="note">
+    {{ triage.enriched }} of {{ triage.total }} collected names have been
+    enriched{% if triage.incomplete %}, {{ triage.incomplete }} of them on
+    incomplete evidence{% endif %}. A name whose DNS query failed is held as
+    unknown rather than filed as parked.
+  </p>
+  <table>
+    <thead>
+      <tr><th>Class</th><th>What it means</th><th class="num">Names</th></tr>
+    </thead>
+    <tbody>
+      {% for name, count in triage.classes|dictsort(by='value', reverse=true) %}
+      <tr>
+        <td><span class="state state-{{ name }}">{{ name }}</span></td>
+        <td>{{ meanings.get(name, '') }}</td>
+        <td class="num">{{ count }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+
+
+
+<section class="panel">
+  <h2>Since last time</h2>
+  <p class="note">
+    Compared against {{ news.since }}. {{ news.headline }}.
+    {% if not news.coverage.looked %}
+    Nothing was asked of any source in this window, so this is not a quiet
+    week, it is an unobserved one.
+    {% elif news.coverage.unproven %}
+    {{ news.coverage.unproven }} of {{ news.coverage.queries }} queries did not
+    settle anything, so this window is not a clean zero.
+    {% endif %}
+  </p>
+
+  {% if news.escalations %}
+  <h3>Got worse</h3>
+  <table>
+    <thead><tr><th>Name</th><th>Was</th><th>Is now</th><th>Mail exchanger</th></tr></thead>
+    <tbody>
+      {% for item in news.escalations %}
+      <tr>
+        <td><code>{{ item.host }}</code></td>
+        <td>{{ item.from }}</td>
+        <td><span class="state state-{{ item.to }}">{{ item.to }}</span></td>
+        <td>{{ item.exchangers|join(', ') if item.exchangers else '-' }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+
+  {% if news.arrivals %}
+  <h3>New</h3>
+  <table>
+    <thead><tr><th>Name</th><th>First seen</th><th>Verdict</th></tr></thead>
+    <tbody>
+      {% for item in news.arrivals[:15] %}
+      <tr>
+        <td><code>{{ item.host }}</code></td>
+        <td>{{ item.first_seen }}</td>
+        <td>{{ item.class }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+
+  {% if news.de_escalations %}
+  <h3>Quietened</h3>
+  <p class="note">
+    {% for item in news.de_escalations %}<code>{{ item.host }}</code>
+    ({{ item.from }} to {{ item.to }}){% if not loop.last %}, {% endif %}{% endfor %}.
+  </p>
+  {% endif %}
+</section>
+
+<section class="panel">
+  <h2>Collection coverage</h2>
+  <p class="note">
+    Which sources can answer which requirement.
+    {{ matrix.answered }} of {{ matrix.total }} are answered by a source that
+    has actually run. A requirement with no source behind it is shown as a gap
+    rather than left to look like a quiet one.
+  </p>
+  <table>
+    <thead>
+      <tr><th>Requirement</th><th>State</th><th>Sources</th></tr>
+    </thead>
+    <tbody>
+      {% for row in matrix.requirements %}
+      <tr>
+        <td><code>{{ row.id }}</code></td>
+        <td><span class="state state-{{ row.status }}">{{ row.status }}</span></td>
+        <td>
+          {% if row.connectors %}{{ row.connectors|join(', ') }}
+          {% else %}<em>no source can answer this</em>{% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% if matrix.unused_connectors %}
+  <p class="note">
+    Installed but unasked: {{ matrix.unused_connectors|join(', ') }}. A source
+    nothing needs is either a requirement nobody wrote or a source nobody
+    should have installed.
+  </p>
+  {% endif %}
+</section>
+
+</details>
+
+{% endblock %}

@@ -1,0 +1,20 @@
+{
+  "research_dir": "sample-data",
+  "db_path": "data/nepcti.db",
+  "out_dir": "data/out",
+  "expected_counts": {
+    "brands": 78,
+    "official_domains": 80,
+    "brand_keywords": 196,
+    "lure_terms": 28
+  },
+  "limits": {"max_host_len": 60, "max_labels": 5},
+  "indicator_ttl_days": {
+    "phishing": 90,
+    "phishing_other_target": 90,
+    "suspicious": 45,
+    "brand_abuse": 180,
+    "watchlist": 365,
+    "default": 90
+  }
+}

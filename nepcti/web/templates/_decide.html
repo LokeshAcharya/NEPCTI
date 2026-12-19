@@ -1,0 +1,39 @@
+{# The confirm or reject form. A rejection overrules a rule, so it needs a
+   written reason; the server enforces that too, not just the browser. #}
+<form method="post" action="{{ url_for('decide') }}" class="rows" data-decide>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <input type="hidden" name="host" value="{{ verdict.host if verdict else item.host }}">
+  <input type="hidden" name="back" value="{{ request.full_path }}">
+
+  <div class="inline-form">
+    <div class="field" style="flex: 0 1 12rem">
+      <label for="label-{{ loop.index if loop is defined else 'one' }}">If confirming, as</label>
+      <select id="label-{{ loop.index if loop is defined else 'one' }}" name="label">
+        <option value="suspicious">suspicious</option>
+        <option value="phishing">phishing (will be flagged for blocking)</option>
+        <option value="brand_abuse">brand abuse</option>
+        <option value="phishing_other_target">phishing, another target</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="reason-{{ loop.index if loop is defined else 'one' }}">Reason</label>
+      <input type="text" id="reason-{{ loop.index if loop is defined else 'one' }}"
+             name="reason" maxlength="400" autocomplete="off"
+             placeholder="What you saw, in your own words">
+      <span class="hint">Required to reject, because that overrules a rule.</span>
+    </div>
+  </div>
+
+  <div class="actions">
+    <button type="submit" name="choice" value="confirm" class="primary">Confirm</button>
+    <button type="submit" name="choice" value="reject" class="danger">Reject</button>
+    <span class="check-row">
+      <input type="checkbox" id="trust-{{ loop.index if loop is defined else 'one' }}" name="trust" value="1">
+      <label for="trust-{{ loop.index if loop is defined else 'one' }}">On reject, also add to trusted names</label>
+    </span>
+    <span class="check-row">
+      <input type="checkbox" id="subtree-{{ loop.index if loop is defined else 'one' }}" name="subtree" value="1">
+      <label for="subtree-{{ loop.index if loop is defined else 'one' }}">including subdomains</label>
+    </span>
+  </div>
+</form>

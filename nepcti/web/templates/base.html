@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{% block title %}Console{% endblock %} &middot; NepCTI</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='console.css') }}">
+</head>
+<body class="{{ 'app' if user else 'bare' }}">
+{% if user %}
+{% set icons = {
+  'overview': '<path d="M4 4h7v7H4zM13 4h7v4h-7zM13 10h7v10h-7zM4 13h7v7H4z"/>',
+  'decide': '<path d="M4 6h16M4 12h10M4 18h7"/><path d="M15 17l2 2 4-4"/>',
+  'requirements': '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="0.6"/>',
+  'outputs': '<path d="M12 15V4M8 8l4-4 4 4"/><path d="M5 13v6h14v-6"/>',
+  'setup': '<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/>',
+  'log': '<path d="M7 4h11v16H7z"/><path d="M4 7h3M4 12h3M4 17h3M10 8h5M10 12h5M10 16h3"/>',
+} %}
+<aside class="sidebar">
+  <a class="brand" href="{{ url_for('home') }}">
+    <span class="brand-mark" aria-hidden="true">N</span>
+    <span class="brand-text"><strong>NepCTI</strong><small>Phishing watch for Nepal's banks</small></span>
+  </a>
+  <nav class="tabs" aria-label="Sections">
+    {% for screen in screens %}
+    <a href="{{ url_for(screen.endpoint) }}"
+       {% if screen.key == current_screen %}aria-current="page"{% endif %}>
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">{{ icons.get(screen.key, '')|safe }}</svg>
+      <span>{{ screen.label }}</span>
+    </a>
+    {% endfor %}
+  </nav>
+  <form method="post" action="{{ url_for('logout') }}" class="whoami">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <span class="who"><span class="avatar" aria-hidden="true">{{ (user or '?')[:1]|upper }}</span>{{ user }}</span>
+    <button type="submit" class="quiet small">Sign out</button>
+  </form>
+</aside>
+{% endif %}
+
+<div class="content">
+  {% if current_panels|length > 1 %}
+  <nav class="panels" aria-label="Pages in this section">
+    {% for endpoint, label in current_panels %}
+    <a href="{{ url_for(endpoint) }}"
+       {% if request.endpoint == endpoint %}aria-current="page"{% endif %}>{{ label }}</a>
+    {% endfor %}
+  </nav>
+  {% endif %}
+
+  <main>
+    {% with messages = get_flashed_messages() %}
+      {% if messages %}
+        <div class="flashes">
+          {% for message in messages %}<p class="flash">{{ message }}</p>{% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+
+  {% if user %}
+  <footer>Nothing is blocked until a person confirms it. Every decision is kept in the Log.</footer>
+  {% endif %}
+</div>
+{% if user %}
+<script src="{{ url_for('static', filename='console.js') }}" defer></script>
+{% endif %}
+</body>
+</html>

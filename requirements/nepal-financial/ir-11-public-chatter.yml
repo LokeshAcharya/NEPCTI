@@ -1,0 +1,43 @@
+id: IR-11
+question: Is our institution being talked about in public channels?
+rationale: >
+  Scams aimed at Nepali bank customers are often advertised or reported in
+  public Telegram channels and Nepali subreddits before any domain shows up in
+  a feed. Only posts that name one of our brands are kept, and the post text
+  and its author are never stored.
+owner: Head of Information Security
+priority: 2
+protects: [customers, institution]
+selectors:
+  - generator: channels
+    params:
+      reddit: [Nepal, NepalStock, technepal]
+      # Chosen 8 Dec 2026 by reading each channel's public preview: all six
+      # returned posts and had posted within the last four months. Global
+      # aggregators are kept on purpose: they name a Nepali victim the day it
+      # appears. Candidates from deepdarkCTI and Liberty91 whose previews are
+      # switched off, or that were silent for over a year, were left out.
+      telegram:
+        - hackmanac_cybernews   # ransomware and hacktivist claims, tagged by country
+        - ctinow                # community CTI news aggregator
+        - vxunderground         # malware and leak research
+        - cybdetective          # OSINT and breach news
+        - dragonforceio         # DragonForce Malaysia, hacktivist ops against South Asia
+        - INDIAN_CYBER_FORCE    # regional hacktivist group
+fixtures:
+  - name: a subreddit this question reads
+    value: Nepal
+    type: subreddit
+    satisfies: true
+  - name: a subreddit nobody asked for
+    value: cricket
+    type: subreddit
+    satisfies: false
+needs:
+  - text_mentions
+connectors: auto
+schedule: daily
+acceptance: >
+  Every named channel and subreddit has been read within the last 48 hours,
+  and every post naming an institution has been triaged.
+outputs: [queue]

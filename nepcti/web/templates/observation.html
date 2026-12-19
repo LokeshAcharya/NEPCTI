@@ -1,0 +1,215 @@
+{% extends "base.html" %}
+{% block title %}{{ row['canonical'] }}{% endblock %}
+{% block content %}
+
+<h1><code>{{ row['canonical'] }}</code></h1>
+
+{% set kinds = {'phishing': ('▲', 'Phishing', 'st-phish'), 'suspicious': ('◆', 'Suspected', 'st-susp'),
+   'brand_abuse': ('■', 'Brand abuse', 'st-abuse'), 'phishing_other_target': ('●', 'Targets another country', 'st-other')} %}
+<p class="lede">Everything known about this name, and why it was collected.</p>
+
+{% if decided %}
+{% set k = kinds.get(decided.label, ('○', (decided.label or decided.kind)|replace('_', ' ')|capitalize, 'st-other')) %}
+<section class="panel zone-now" aria-labelledby="decided-h">
+  <div class="zone-head">
+    <h2 id="decided-h">Already decided</h2>
+    <span class="status {{ k[2] }}"><span class="shape" aria-hidden="true">{{ k[0] }}</span>{{ k[1] }}</span>
+  </div>
+  <p>{% if decided.kind == 'watchlist' %}On the watchlist of parked lookalikes.{% else %}Confirmed by an analyst{% if decided.confidence %}, {{ decided.confidence }} confidence{% endif %}.{% endif %}
+    {% if decided.to_ids %}<span class="yes">✓ ready to block</span>{% else %}Watched, not blocked.{% endif %}
+    {% if decided.status == 'stale' %}Not seen recently.{% endif %}</p>
+</section>
+{% else %}
+<section class="panel zone-now">
+  <div class="zone-head">
+    <h2>Not decided yet</h2>
+    <a class="button" href="{{ url_for('check', q=row['canonical']) }}">Confirm or reject</a>
+  </div>
+</section>
+{% endif %}
+
+<section class="panel">
+  <h2>Checks</h2>
+  {% if triage %}
+  <p>
+    <span class="state state-{{ triage['class'] }}">{{ triage['priority'] }}</span>
+    <strong>{{ triage['class'] }}</strong>: {{ triage['meaning'] }}
+  </p>
+  {% if triage.get('incomplete') %}
+  <p class="note">
+    This rests on incomplete evidence. A query did not settle, so the name is
+    held rather than filed as harmless.
+  </p>
+  {% endif %}
+  {% else %}
+  <p>Not enriched yet, so there is no verdict. Run <code>nepcti enrich</code>.</p>
+  {% endif %}
+</section>
+
+<section class="panel">
+  <h2>Which question asked for it</h2>
+  {% if requirements %}
+  <ul>
+    {% for item in requirements %}
+    <li><code>{{ item.id }}</code> {{ item.question }}</li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="note">
+    No requirement claims this name. It was collected before any requirement
+    existed, or by a run that named none, which is itself worth knowing.
+  </p>
+  {% endif %}
+  <p class="note">
+    Selector <code>{{ row['selector'] or '-' }}</code>
+    {% if row['generator'] %}from the {{ row['generator'] }} generator{% endif %}.
+    Reported by {{ sources|join(', ') if sources else 'nothing' }}.
+    First seen {{ (row['first_seen'] or '-')[:19] }},
+    last seen {{ (row['last_seen'] or '-')[:19] }}.
+  </p>
+</section>
+
+<section class="panel">
+  <h2>What each source said</h2>
+  {% if queries %}
+  <table>
+    <thead>
+      <tr><th>Source</th><th>Outcome</th><th>Detail</th>
+          <th class="num">When</th></tr>
+    </thead>
+    <tbody>
+      {% for query in queries %}
+      <tr>
+        <td>{{ query['connector'] }}</td>
+        <td><span class="state state-{{ query['status'] }}">{{ query['status'] }}</span></td>
+        <td>{{ query['detail'] or '-' }}</td>
+        <td class="num">{{ (query['started_at'] or '')[:19] }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <p class="note">
+    An outcome of <code>empty_unverified</code> is not a zero: the source
+    returned nothing and could not prove it was working.
+    <code>not_covered</code> means the source cannot answer for this namespace
+    at all, which is a statement about the source and not about the name.
+  </p>
+  {% else %}
+  <p class="note">No query against this exact name is on record.</p>
+  {% endif %}
+</section>
+
+<section class="panel">
+  <h2>What the enrichment found</h2>
+  <table>
+    <tbody>
+      {% for key, label in [('resolves', 'Resolves'), ('mail', 'Mail exchanger'),
+                            ('delegation', 'Delegation'), ('sends', 'Sender policy'),
+                            ('certificate', 'Certificate'), ('age', 'Registration age')] %}
+      {% if facts.get(key) %}
+      <tr>
+        <th>{{ label }}</th>
+        <td>
+          {{ facts[key] }}
+          {% if key == 'resolves' and facts.get('addresses') %}
+            — {{ facts['addresses']|join(', ') }}
+          {% elif key == 'mail' and facts.get('exchangers') %}
+            — {{ facts['exchangers']|join(', ') }}
+          {% elif key == 'delegation' and facts.get('nameservers') %}
+            — {{ facts['nameservers']|join(', ') }}
+          {% elif key == 'age' and facts.get('age_days') is not none %}
+            — {{ facts['age_days'] }} days, registered {{ (facts.get('registered') or '')[:10] }}
+          {% elif key == 'age' and facts.get('age_reason') %}
+            — {{ facts['age_reason'] }}
+          {% endif %}
+        </td>
+      </tr>
+      {% endif %}
+      {% endfor %}
+    </tbody>
+  </table>
+  <p class="note">
+    <code>absent</code> means a working source said there is no such record.
+    <code>unavailable</code> means nobody could tell, which is a different
+    thing and never counts towards the name looking harmless.
+  </p>
+</section>
+
+{% if neighbours %}
+<section class="panel">
+  <h2>What it shares infrastructure with</h2>
+  <p class="note">
+    {{ neighbours|length }} other names reach the same address. One operator's
+    hosting serving several brands makes a finding a sector matter rather than
+    only this institution's.
+  </p>
+  <p>
+    {% for item in neighbours %}<code>{{ item['value'] }}</code>{% if not loop.last %}, {% endif %}{% endfor %}
+  </p>
+</section>
+{% endif %}
+
+{% if history %}
+<section class="panel">
+  <h2>How the verdict changed</h2>
+  <table>
+    <thead><tr><th>Was</th><th>Became</th><th class="num">When</th></tr></thead>
+    <tbody>
+      {% for change in history %}
+      <tr>
+        <td>{{ change['previous_class'] or 'first verdict' }}</td>
+        <td><span class="state state-{{ change['class'] }}">{{ change['class'] }}</span></td>
+        <td class="num">{{ (change['at'] or '')[:19] }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endif %}
+
+{% if verdict %}
+<section class="panel">
+  <h2>What the rules say</h2>
+  <p>
+    <span class="state state-{{ verdict.action }}">{{ verdict.action }}</span>
+    under the current policy.
+  </p>
+  {% if verdict.findings %}
+  <table>
+    <thead><tr><th>Rule</th><th>Why</th></tr></thead>
+    <tbody>
+      {% for finding in verdict.findings %}
+      <tr>
+        <td><code>{{ finding.rule_id }}</code></td>
+        <td>{{ finding.reason or finding.name }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="note">No rule fired on this name.</p>
+  {% endif %}
+  <p class="note">
+    Only an analyst's confirmation can put a name on a block list. The rules
+    suggest; you decide.
+  </p>
+</section>
+{% endif %}
+
+<section class="panel">
+  <h2>What was deliberately not kept</h2>
+  {% if minimised %}
+  <p>{{ minimised|join(', ') }}.</p>
+  <p class="note">
+    These fields were received and discarded rather than never requested, so
+    the minimisation is auditable instead of implied.
+  </p>
+  {% else %}
+  <p class="note">Nothing was discarded for this name.</p>
+  {% endif %}
+  {% if flags %}
+  <p class="note">Flags raised while normalising: {{ flags|join(', ') }}.</p>
+  {% endif %}
+</section>
+
+{% endblock %}

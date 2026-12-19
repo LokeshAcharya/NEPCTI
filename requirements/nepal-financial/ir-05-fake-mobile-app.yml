@@ -1,0 +1,46 @@
+id: IR-05
+question: Is a fake version of our mobile app being distributed?
+rationale: >
+  Customers install banking applications from stores and from links they are
+  sent. An application carrying the institution's name and a package identifier
+  near the official one reaches customers directly, and no feed watches for it.
+owner: Digital Banking
+priority: 2
+protects: [customers]
+asset_scope:
+  types: [app, brand, product]
+  # `product` added 30 November 2026. The keyword generator consumes brand
+  # and product, and the 196 brand keywords are product assets, so a scope
+  # without product left this requirement searching full legal names like
+  # "nabil bank ltd.", which match no hostname. Found by this
+  # requirement's own fixtures on their first run.
+selectors:
+  - generator: package
+  - generator: keyword
+fixtures:
+  - name: a package name close to ours
+    value: com.nabilbank.fake
+    type: package
+    satisfies: true
+  - name: an unrelated package
+    value: com.example.unrelated
+    type: package
+    satisfies: false
+# One example this requirement should reach and one it should not. A
+# requirement whose selectors reach nothing looks exactly like a quiet
+# week, which is the failure this framework exists to avoid.
+needs:
+  - app_listings
+# Why these and not whatever accepts the selector: a store listing. A certificate or a DNS answer says nothing about a
+# package.
+connectors: [appstore]
+enrichment: []
+schedule: weekly
+acceptance: >
+  Every owned package identifier and brand name has been searched in the last
+  14 days.
+severity:
+  - {when: package_near_official, level: high}
+  - {when: brand_in_title, level: medium}
+outputs: [queue, takedown, advisory]
+recommended: false

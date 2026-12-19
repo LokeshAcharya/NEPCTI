@@ -1,0 +1,29 @@
+term,victim_type,category,why_included
+mail,institution,staff email,lookalike webmail pages harvest staff credentials (e.g. brand + mail)
+webmail,institution,staff email,same as above
+owa,institution,staff email,Outlook Web Access login used by many organisations
+outlook,institution,staff email,Microsoft 365 / Outlook login impersonation
+office365,institution,staff email,Microsoft 365 login impersonation
+o365,institution,staff email,short form seen in phishing domains
+sso,institution,staff access,single sign-on portals for staff
+vpn,institution,remote access,staff remote access portals
+remote,institution,remote access,remote desktop or access portals
+citrix,institution,remote access,remote access gateway commonly impersonated
+intranet,institution,internal portal,staff-only internal sites
+hr,institution,internal portal,HR and payroll lures aimed at employees; short so expect noise
+payroll,institution,internal portal,salary-themed lures aimed at employees
+swift,institution,payment system,interbank messaging targeted in the Bangladesh Bank and NIC Asia incidents
+finacle,institution,core banking,core banking software used by several Nepali banks (e.g. Prabhu Bank)
+flexcube,institution,core banking,Oracle core banking software used in Nepal (e.g. Janata Bank before its merger)
+cbs,institution,core banking,common abbreviation for core banking system; short so expect noise
+goaml,institution,regulator portal,NRB Financial Intelligence Unit reporting portal used by bank compliance staff (goaml.fiu.nrb.org.np)
+obss,institution,regulator portal,NRB online supervision system used by bank staff (obss.nrb.org.np)
+circular,institution,regulator lure,fake NRB circulars aimed at bank staff; pair with nrb
+ebanking,customer,online banking,internet banking login impersonation
+internetbanking,customer,online banking,same as above
+mobilebanking,customer,online banking,mobile banking lures
+kyc,customer,account update,KYC update lures reported by NRB and police
+otp,customer,account update,OTP harvesting lures reported by NRB
+verify,customer,account update,account verification lures; generic so only use paired with a brand keyword
+update,customer,account update,account update lures; generic so only use paired with a brand keyword
+card,customer,cards,debit or credit card lures; generic so only use paired with a brand keyword

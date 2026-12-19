@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}{{ code }}{% endblock %}
+
+{% block content %}
+<div class="centred">
+  <div class="panel card-narrow">
+    <span class="eyebrow">{{ code }}</span>
+    <h1>{% if code == 404 %}Not here{% elif code == 400 %}That did not go through{% else %}Something went wrong{% endif %}</h1>
+    <p class="lede">{{ message }}</p>
+    <div class="actions">
+      <a href="{{ url_for('check') }}">Back to the console</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,7 @@
+source,query,status,n_rows
+urlscan,samplebank,ok,4
+urlscan,samplepay,ok,2
+urlscan,samplefinance,ok,1
+crtsh_api,samplebank,ok,1
+crtsh_api,samplepay,ok_zero_canary_verified,0
+crtsh_api,samplefinance,error,0

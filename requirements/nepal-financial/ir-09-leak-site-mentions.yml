@@ -1,0 +1,47 @@
+id: IR-09
+question: Are we or our suppliers named on a ransomware leak site?
+rationale: >
+  Ransomware operators publish their victims. A supplier appearing on a leak
+  site is early warning that data belonging to the institution may follow. The
+  posting is read from a published feed; nothing is crawled and no leaked data
+  is retrieved.
+owner: Head of Information Security
+priority: 1
+protects: [institution, sector]
+asset_scope:
+  types: [brand, vendor, product]
+  # `product` added 30 November 2026. The keyword generator consumes brand
+  # and product, and the 196 brand keywords are product assets, so a scope
+  # without product left this requirement searching full legal names like
+  # "nabil bank ltd.", which match no hostname. Found by this
+  # requirement's own fixtures on their first run.
+selectors:
+  - generator: keyword
+fixtures:
+  - name: our own domain, which is how a victim is matched
+    value: nabilbank.com
+    type: domain
+    satisfies: true
+  - name: an unrelated company's domain
+    value: an-unrelated-shop.example
+    type: domain
+    satisfies: false
+# One example this requirement should reach and one it should not. A
+# requirement whose selectors reach nothing looks exactly like a quiet
+# week, which is the failure this framework exists to avoid.
+needs:
+  - leak_mentions
+# Why these and not whatever accepts the selector: victim listings. A name that imitates ours is a different question.
+# ransomlook added 8 Dec 2026: keyless, so leak sites are read before
+# the ransomware.live key exists.
+connectors: [leaksite, ransomlook]
+enrichment: []
+schedule: daily
+acceptance: >
+  Leak site postings have been read within the last 48 hours and every name
+  matching an asset has been reviewed by an analyst.
+severity:
+  - {when: own_name_listed, level: high}
+  - {when: vendor_listed, level: medium}
+outputs: [queue, report]
+recommended: false

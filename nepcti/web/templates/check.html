@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+{% from "_name.html" import show %}
+{% block title %}Check a name{% endblock %}
+
+{% block content %}
+<div class="panel">
+  <div class="panel-head">
+    <h1>Check a name</h1>
+    <span class="eyebrow">Hostname or full URL</span>
+  </div>
+  <form method="get" action="{{ url_for('check') }}" class="inline-form">
+    <div class="field">
+      <label for="q">Name to check</label>
+      <input type="search" id="q" name="q" value="{{ target }}" autofocus
+             spellcheck="false" autocapitalize="off" autocomplete="off"
+             placeholder="nabilbank.com">
+      <span class="hint">Nothing is fetched. The engine looks at the name and at
+        what it already knows, and never visits the site.</span>
+    </div>
+    <div class="field" style="flex: 0 1 14rem">
+      <label for="asset">Judge for which machines</label>
+      <select id="asset" name="asset">
+        {% for name in asset_classes %}
+          <option value="{{ name }}" {% if name == asset %}selected{% endif %}>{{ name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <button type="submit" class="primary">Check</button>
+  </form>
+</div>
+
+{% if verdict %}
+<div class="panel">
+  <div class="verdict {{ verdict.action }}">
+    <div class="verdict-action">
+      <span class="pill {{ verdict.action }}">{{ verdict.action }}</span>
+      <span class="eyebrow">on {{ verdict.asset_class }}</span>
+    </div>
+    {{ show(analysis, 'big') }}
+    {% if verdict.trusted %}
+      <p class="name-note">Allowed because it is {{ verdict.trust_reason }}.</p>
+    {% endif %}
+  </div>
+
+  {% set shown = verdict.findings or verdict.suppressed %}
+  {% if shown %}
+    <h2>Why</h2>
+    <ul class="findings">
+      {% for finding in shown %}
+        {% set is_overruled = verdict.trusted and finding in verdict.suppressed %}
+        <li class="{% if is_overruled %}overruled{% endif %}">
+          <span class="rule-id">{{ finding.rule_id }}</span>
+          <span class="rule-name">{{ finding.name }}</span>
+          <span class="reason">{{ finding.reason }}</span>
+          {% if is_overruled %}
+            <span class="reason"><span class="chip">overruled by trust</span></span>
+          {% endif %}
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="lede">No rule matched this name.</p>
+  {% endif %}
+
+  {% if verdict.model_score is not none %}
+    <h2>Model score</h2>
+    <dl class="facts">
+      <dt>Score</dt>
+      <dd>{{ '%.4f'|format(verdict.model_score) }}
+        {% if verdict.model_drivers %}
+          <span class="chip">over the threshold</span>
+        {% else %}
+          <span class="chip">under the threshold</span>
+        {% endif %}
+      </dd>
+      {% if verdict.model_drivers %}
+        <dt>Driven by</dt><dd>{{ verdict.model_drivers|join(', ') }}</dd>
+      {% endif %}
+    </dl>
+    <p class="hint">The model catches names the rules do not know. It can only
+      raise an alert, never block. A low score on a known lookalike is fine:
+      a rule already covers it.</p>
+  {% endif %}
+
+  <h2>The name itself</h2>
+  <dl class="facts">
+    <dt>Registrable domain</dt><dd>{{ analysis.registrable or '—' }}</dd>
+    <dt>Ending</dt><dd>{{ analysis.suffix or '—' }}{% if analysis.platform %} <span class="chip">shared hosting</span>{% endif %}</dd>
+    <dt>Folded form</dt><dd>{{ analysis.skeleton }}</dd>
+    <dt>Parts</dt><dd>{{ analysis.n_labels }}, {{ analysis.host_len }} characters</dd>
+    {% if analysis.userinfo %}
+      <dt>Text before the @</dt><dd>{{ analysis.userinfo }}</dd>
+    {% endif %}
+    {% if analysis.label_scripts %}
+      <dt>Alphabets</dt>
+      <dd>{% for label, scripts in analysis.label_scripts.items() %}{{ label }}={{ scripts|join('+') or 'none' }}{% if not loop.last %} &nbsp; {% endif %}{% endfor %}</dd>
+    {% endif %}
+  </dl>
+
+  {% if analysis.flags %}
+    <h2>Structure</h2>
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th>Finding</th><th>Detail</th></tr></thead>
+        <tbody>
+          {% for flag in analysis.flags %}
+            <tr><td class="mono">{{ flag.code }}</td><td>{{ clean(flag.detail) }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% endif %}
+
+  {% if known %}
+    <h2>What is already known</h2>
+    <dl class="facts">
+      {% for note in known %}
+        <dt>{{ note.what }}</dt><dd>{{ note.detail }}</dd>
+      {% endfor %}
+    </dl>
+  {% endif %}
+
+  {% if not verdict.trusted and verdict.action in ('block', 'alert') %}
+    <h2>Decide</h2>
+    {% include "_decide.html" %}
+  {% endif %}
+</div>
+{% endif %}
+
+<div class="panel">
+  <span class="eyebrow">What the tool knows</span>
+  <div class="counts">
+    <div class="count"><span class="value">{{ counts.brands }}</span><span class="label">institutions</span></div>
+    <div class="count"><span class="value">{{ counts.indicators }}</span><span class="label">indicators</span></div>
+    <div class="count"><span class="value">{{ counts.flagged }}</span><span class="label">flagged for blocking</span></div>
+    <div class="count"><span class="value">{{ counts.stale }}</span><span class="label">need re-checking</span></div>
+    <div class="count"><span class="value">{{ counts.trusted }}</span><span class="label">trusted names</span></div>
+    <div class="count"><span class="value">{{ counts.variants }}</span><span class="label">generated lookalikes</span></div>
+  </div>
+</div>
+{% endblock %}

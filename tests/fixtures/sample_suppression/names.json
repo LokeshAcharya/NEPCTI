@@ -1,0 +1,24 @@
+{
+  "tranco.bin": [
+    "google.com",
+    "github.com",
+    "t.me",
+    "vercel.app",
+    "jimdofree.com",
+    "netlify.app",
+    "dpdns.org",
+    "esewa.com.np",
+    "facebook.com",
+    "youtube.com",
+    "wikipedia.org",
+    "cloudflare.com"
+  ],
+  "warninglists.bin": [
+    "8.8.8.8",
+    "8.8.4.4",
+    "1.1.1.1",
+    "dns.google",
+    "one.one.one.one",
+    "bit.ly"
+  ]
+}

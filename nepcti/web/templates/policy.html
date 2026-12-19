@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Policy{% endblock %}
+
+{% block content %}
+<div class="panel">
+  <div class="panel-head">
+    <h1>Policy</h1>
+    <span class="eyebrow">Read only</span>
+  </div>
+  <p class="note">What each rule does for each type of machine. Only a rule whose reason fits in one sentence may block; the model only gives a score, so it can at most raise an alert.</p>
+  <p class="hint">The policy is edited in
+    <span class="mono">{{ path }}</span> and the service reloaded, not through
+    this page. Changing a security control through a web form would add an
+    attack surface for no benefit, since the file is version controlled and the
+    change is reviewable there.</p>
+</div>
+
+<div class="panel">
+  <h2>Classes of machine</h2>
+  <dl class="facts">
+    {% for name, text in descriptions.items() %}
+      <dt>{{ name }}</dt>
+      <dd>{{ text }} &nbsp; default: {{ defaults[name] }}</dd>
+    {% endfor %}
+  </dl>
+  <p class="hint">Default is what happens to a name that matches no rule.
+    A payment workstation defaults to block, which is default-deny; that applies
+    to network traffic, never to whether an email may arrive.</p>
+</div>
+
+<div class="panel">
+  <h2>{{ rows|length }} rules</h2>
+  <div class="table-scroll">
+    <table>
+      <thead>
+        <tr><th>Rule</th>
+          {% for name in defaults %}<th>{{ name }}</th>{% endfor %}</tr>
+      </thead>
+      <tbody>
+        {% for row in rows %}
+          <tr>
+            <td class="mono">{{ row.rule }}</td>
+            {% for name in defaults %}
+              <td><span class="pill {{ row.actions[name] }}">{{ row.actions[name] }}</span></td>
+            {% endfor %}
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="hint">R rules judge a name. E rules judge an email envelope. C rules
+    judge what a message carries: an attachment, a hidden body, a QR code.</p>
+</div>
+{% endblock %}

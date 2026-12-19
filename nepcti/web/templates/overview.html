@@ -1,0 +1,160 @@
+{% extends "base.html" %}
+{% block title %}Overview{% endblock %}
+{% block content %}
+{% set kinds = {
+  'phishing': ('▲', 'Phishing', 'st-phish'),
+  'suspicious': ('◆', 'Suspected', 'st-susp'),
+  'brand_abuse': ('■', 'Brand abuse', 'st-abuse'),
+  'phishing_other_target': ('●', 'Targets another country', 'st-other'),
+} %}
+
+<section class="hero" aria-labelledby="headline">
+  <p class="eyebrow">Nepal banking and microfinance · phishing watch</p>
+  {% if not threats and not waiting_total %}
+  <h1 id="headline">No threats recorded yet.</h1>
+  <p class="lede">
+    Switch on a question and collect from
+    <a href="{{ url_for('requirements_page') }}">Questions</a>. Names that may be
+    imitating your institutions then appear here for you to confirm or reject.
+  </p>
+  {% else %}
+  <h1 id="headline">
+    <span class="hl-crimson">{{ tally.phishing }} phishing sites</span> and
+    <span class="hl-amber">{{ tally.suspicious }} suspected ones</span> are
+    imitating Nepali financial institutions.
+    {% if waiting_total %}{{ waiting_total }} names are waiting for your decision.{% endif %}
+  </h1>
+  <p class="lede">
+    The global feeds checked so far list none of them, so nobody else is
+    warning your customers. Confirm what is real, and the tool writes block
+    lists for your DNS, proxy and SIEM.
+  </p>
+  {% endif %}
+</section>
+
+<nav class="cycle" aria-label="The intelligence cycle">
+  <ol>
+    {% for stage in cycle %}
+    <li class="stage{% if stage.you %} stage-you{% endif %}">
+      <a href="{{ stage.href }}">
+        <span class="stage-step">{{ stage.step }}</span>
+        <span class="stage-count">{{ "{:,}".format(stage.count) }}</span>
+        <span class="stage-unit">{{ stage.unit }}</span>
+      </a>
+    </li>
+    {% endfor %}
+  </ol>
+</nav>
+
+<div class="zones">
+
+<section class="panel zone-now" aria-labelledby="now">
+  <header class="zone-head">
+    <h2 id="now">Needs your decision</h2>
+    <a class="button" href="{{ url_for('review_queue') }}">Review all {{ waiting_total }}</a>
+  </header>
+  {% if waiting %}
+  <ul class="worklist">
+    {% for item in waiting %}
+    <li>
+      <span class="verdict-tag act-{{ item.action }}">{{ item.action }}</span>
+      <code class="host">{{ item.host }}</code>
+      <span class="why">{{ item.reasons[1] if item.reasons|length > 1 else item.reasons[0] }}</span>
+    </li>
+    {% endfor %}
+  </ul>
+  <p class="hint">The rules suggest an action. Nothing is blocked until you confirm it.</p>
+  {% else %}
+  <p class="empty">No name is waiting for a rule-based decision.</p>
+  {% endif %}
+  {% if urgent %}
+  <h3 class="subhead">Urgent from the latest collection</h3>
+  <ul class="worklist">
+    {% for item in urgent %}
+    <li>
+      <span class="verdict-tag act-block">urgent</span>
+      <a class="hostlink" href="{{ url_for('observation_page', observation_id=item.id) }}"><code class="host">{{ item.host }}</code></a>
+      <span class="why" title="{{ item.meaning }}">{{ item.meaning|short_reason }}{% if item.exchangers %} ({{ item.exchangers[0] }}{% if item.exchangers|length > 1 %} and {{ item.exchangers|length - 1 }} more{% endif %}){% endif %}</span>
+    </li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+  {% if not waiting and not urgent %}
+  <p class="empty">Nothing is waiting. Collect again from <a href="{{ url_for('requirements_page') }}">Questions</a> to look for new lookalikes.</p>
+  {% endif %}
+</section>
+
+<section class="panel" aria-labelledby="threats">
+  <header class="zone-head">
+    <h2 id="threats">Confirmed threats</h2>
+    <a class="button quiet" href="{{ url_for('indicators_page') }}">All {{ threats|length }} and {{ watchlist }} watched lookalikes</a>
+  </header>
+  <table class="threats">
+    <thead>
+      <tr><th>Status</th><th>Site</th><th>Imitates</th><th>First seen</th><th>Blocking</th></tr>
+    </thead>
+    <tbody>
+      {% for t in threats %}
+      {% set k = kinds.get(t.label, ('·', t.label, 'st-other')) %}
+      <tr>
+        <td><span class="status {{ k[2] }}"><span class="shape" aria-hidden="true">{{ k[0] }}</span>{{ k[1] }}</span></td>
+        <td><code class="host">{{ t.host }}</code>{% if t.status == 'stale' %} <span class="tag">not seen recently</span>{% endif %}</td>
+        <td>{% if t.label == 'phishing_other_target' %}a Ukrainian bank{% else %}{{ t.target or '-' }}{% endif %}</td>
+        <td class="num">{{ (t.first_seen or '')[:10] }}</td>
+        <td>{% if t.to_ids %}<span class="yes">✓ ready</span>{% else %}<span class="no">watch only</span>{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+
+<section class="panel zone-health" aria-labelledby="health">
+  <header class="zone-head"><h2 id="health">Is collection working?</h2></header>
+  <ul class="checks">
+    <li>
+      {% if run and not run.finished_at %}
+      <span class="status st-susp"><span class="shape" aria-hidden="true">◆</span>Stopped</span>
+      The last collection run, started {{ run.started_at[:10] }}, never finished.
+      Start a new one from <a href="{{ url_for('requirements_page') }}">Questions</a>.
+      {% elif run and run.status == 'partial' %}
+      <span class="status st-ok"><span class="shape" aria-hidden="true">✓</span>Ran, with gaps</span>
+      The last collection finished {{ run.finished_at[:10] }} with {{ run.observations }} new names;
+      some sources did not answer. See <a href="{{ url_for('feedback_page') }}">Is it working</a>.
+      {% elif run and run.status != 'ok' %}
+      <span class="status st-susp"><span class="shape" aria-hidden="true">◆</span>Did not complete</span>
+      The last collection run, started {{ run.started_at[:10] }}, ended as
+      "{{ run.status }}". Start a new one from <a href="{{ url_for('requirements_page') }}">Questions</a>.
+      {% elif run %}
+      <span class="status st-ok"><span class="shape" aria-hidden="true">✓</span>Ran</span>
+      Last collection finished {{ run.finished_at[:10] }} with {{ run.observations }} new names.
+      {% else %}
+      <span class="status st-susp"><span class="shape" aria-hidden="true">◆</span>Never run</span>
+      Nothing has been collected by this tool yet.
+      {% endif %}
+    </li>
+    <li>
+      <span class="status {{ 'st-ok' if ready == sources|length else 'st-susp' }}"><span class="shape" aria-hidden="true">{{ '✓' if ready == sources|length else '◆' }}</span>{{ ready }} of {{ sources|length }}</span>
+      sources are ready{% if ready < sources|length %}; the rest need a key or a setting, listed under
+      <a href="{{ url_for('feedback_page') }}">Is it working</a>{% endif %}.
+    </li>
+    <li>
+      {% if last_share %}
+      <span class="status st-ok"><span class="shape" aria-hidden="true">✓</span>Shared</span>
+      Block lists were last written on {{ last_share[:10] }}.
+      {% else %}
+      <span class="status st-susp"><span class="shape" aria-hidden="true">◆</span>Not shared</span>
+      No block list has been written yet.
+      {% endif %}
+      <a href="{{ url_for('outputs_page') }}">Share</a>
+    </li>
+  </ul>
+  {% set off = sources|rejectattr('configured')|list %}
+  {% if off %}
+  <p class="offlist"><span class="offlist-label">Not set up yet</span>
+    {% for s in off %}<span class="source source-off" title="{{ s.name }}">{{ s.id|srcname(s.name) }}</span>{% endfor %}
+  </p>
+  {% endif %}
+</section>
+
+</div>
+{% endblock %}

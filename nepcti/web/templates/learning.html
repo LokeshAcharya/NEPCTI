@@ -1,0 +1,171 @@
+{% extends "base.html" %}
+{% block title %}Learning{% endblock %}
+
+{% block content %}
+<div class="panel">
+  <div class="panel-head">
+    <h1>What our network reaches</h1>
+    <nav class="tabs">
+      {% for name in asset_classes %}
+        <a href="{{ url_for('learning_page', asset=name) }}"
+           {% if asset == name %}aria-current="page"{% endif %}>{{ name }}</a>
+      {% endfor %}
+    </nav>
+  </div>
+  <p class="lede">Load your DNS resolver logs to see what your network really reaches, then mark what is legitimate. Shadow mode then shows what blocking would have done, without blocking anything.</p>
+  <p class="hint">Load logs with <span class="mono">nepcti learn
+    /var/log/named/query.log</span>. Nothing is trusted by having been seen.</p>
+</div>
+
+{% if not report.total_hosts %}
+  <p class="empty">No traffic observed yet. Run
+    <span class="mono">nepcti learn &lt;logfile&gt;</span>.</p>
+{% else %}
+
+<div class="panel">
+  <div class="panel-head">
+    <h2>What this network reaches</h2>
+    <span class="chips">
+      <span class="chip">{{ report.total_hosts }} names</span>
+      <span class="chip">{{ report.total_queries }} queries</span>
+    </span>
+  </div>
+  <div class="table-scroll">
+    <table>
+      <thead><tr><th>Group</th><th class="num">Names</th>
+        <th class="num">Queries</th></tr></thead>
+      <tbody>
+        {% for name, entry in report.groups.items() %}
+          <tr>
+            <td>{{ name }}</td>
+            <td class="num">{{ entry.hosts }}</td>
+            <td class="num">{{ entry.queries }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="hint">The infrastructure groups only make the unknown column short
+    enough to read. Nothing is permitted by appearing in one of them.</p>
+</div>
+
+{% if report.unknown %}
+<div class="panel">
+  <h2>Unknown, highest traffic first</h2>
+  <p class="lede">Promote what the bank actually needs. Each promotion names
+    one class of machine, covers subdomains, and is written to the log with
+    your name and your reason.</p>
+  <div class="rows">
+    {% for row in report.unknown %}
+      <article class="row">
+        <div class="row-head">
+          <span class="hostname">{{ row.host }}</span>
+          <span class="chips">
+            <span class="chip">{{ row.queries }} queries</span>
+            <span class="chip">{{ row.clients }} client{{ '' if row.clients == 1 else 's' }}</span>
+          </span>
+        </div>
+        <form method="post" action="{{ url_for('learning_promote') }}" class="inline-form">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="host" value="{{ row.host }}">
+          <input type="hidden" name="back" value="{{ request.full_path }}">
+          <div class="field" style="flex: 0 1 13rem">
+            <label for="asset-{{ loop.index }}">Permit on</label>
+            <select id="asset-{{ loop.index }}" name="asset">
+              {% for name in asset_classes %}
+                <option value="{{ name }}" {% if name == asset %}selected{% endif %}>{{ name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="field">
+            <label for="reason-{{ loop.index }}">Why the bank needs it</label>
+            <input type="text" id="reason-{{ loop.index }}" name="reason" required
+                   maxlength="400" autocomplete="off"
+                   placeholder="SMS gateway used for OTP delivery">
+          </div>
+          <button type="submit" class="primary">Permit</button>
+        </form>
+        <div class="actions">
+          <a href="{{ url_for('check', q=row.host, asset=asset) }}">Check this name first</a>
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
+
+<div class="panel">
+  <div class="panel-head">
+    <h2>Shadow mode on {{ asset }}</h2>
+    <span class="chip">nothing is enforced</span>
+  </div>
+  <p class="lede">What would have happened to the traffic already seen, if this
+    policy had been switched on. Three groups, because they need three
+    different answers.</p>
+  <div class="counts">
+    <div class="count"><span class="value">{{ shadow.counts.would_block }}</span>
+      <span class="label">would be blocked</span></div>
+    <div class="count"><span class="value">{{ shadow.counts.would_alert }}</span>
+      <span class="label">would alert</span></div>
+    <div class="count"><span class="value">{{ shadow.counts.not_permitted }}</span>
+      <span class="label">not permitted yet</span></div>
+    <div class="count"><span class="value">{{ shadow.traffic_at_risk }}</span>
+      <span class="label">queries behind a block</span></div>
+  </div>
+</div>
+
+{% if shadow.would_block %}
+<div class="panel">
+  <h2>Would be blocked, with traffic behind it</h2>
+  <p class="lede">Each of these is either an attack in progress or a mistake.
+    Find out which before enforcing.</p>
+  <div class="rows">
+    {% for item in shadow.would_block %}
+      <article class="row block">
+        <div class="row-head">
+          <span class="pill block">block</span>
+          <span class="hostname">{{ item.host }}</span>
+          <span class="chips">
+            <span class="chip">{{ item.queries }} queries</span>
+            <span class="chip">{{ item.clients }} clients</span>
+            {% for rule in item.rules %}<span class="chip">{{ rule }}</span>{% endfor %}
+          </span>
+        </div>
+        <p class="name-note">{{ clean(item.reason) }}</p>
+        <div class="actions">
+          <a href="{{ url_for('check', q=item.host, asset=asset) }}">Open the full check</a>
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+</div>
+{% else %}
+<div class="panel">
+  <p class="empty">Nothing with traffic behind it would be blocked on
+    {{ asset }}.</p>
+</div>
+{% endif %}
+
+{% if shadow.not_permitted %}
+<div class="panel">
+  <h2>Not on the permitted list yet</h2>
+  <p class="lede">This profile is default-deny, so these are names learning mode
+    has not been through. The length of this list measures how much learning is
+    left, not how many problems there are.</p>
+  <div class="table-scroll">
+    <table>
+      <thead><tr><th>Name</th><th class="num">Queries</th>
+        <th class="num">Clients</th></tr></thead>
+      <tbody>
+        {% for item in shadow.not_permitted %}
+          <tr><td class="mono">{{ item.host }}</td>
+              <td class="num">{{ item.queries }}</td>
+              <td class="num">{{ item.clients }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+{% endif %}
+{% endblock %}

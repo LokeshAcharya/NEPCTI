@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% block title %}Feedback{% endblock %}
+{% block content %}
+
+<h1>Is it working</h1>
+
+<p class="lede">Measured from what the tool recorded. What cannot be measured is listed at the bottom rather than guessed.</p>
+
+<section class="panel">
+  <h2>Time to detection</h2>
+  <p>
+    The manual baseline is <strong>{{ data.time_to_detection.baseline_days }}
+    days</strong>, measured during the research on
+    <code>{{ data.time_to_detection.baseline_name }}</code>: a certificate
+    issued on 19 September, found by hand on 18 October.
+  </p>
+  <table>
+    <thead>
+      <tr><th>Measured from</th><th class="num">Names</th>
+          <th class="num">Median days</th><th class="num">Worst</th></tr>
+    </thead>
+    <tbody>
+      {% for key, label in [('from_registration', 'Registration date'),
+                            ('from_certificate', 'First certificate')] %}
+      <tr>
+        <td>{{ label }}</td>
+        <td class="num">{{ data.time_to_detection[key]['count'] }}</td>
+        <td class="num">{{ data.time_to_detection[key]['median_days']
+                           if data.time_to_detection[key]['median_days'] is not none
+                           else '-' }}</td>
+        <td class="num">{{ data.time_to_detection[key]['worst_days']
+                           if data.time_to_detection[key]['worst_days'] is not none
+                           else '-' }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <p class="note">
+    {% if data.time_to_detection.no_earlier_event %}
+    {{ data.time_to_detection.no_earlier_event }} names sit on a platform that
+    publishes no registration event, so nothing can precede their certificate
+    and they are counted rather than averaged in as a zero.
+    {% endif %}
+    {% if data.time_to_detection.undated %}
+    {{ data.time_to_detection.undated }} names have no obtainable registration
+    date, which for .np and .ph is structural rather than a gap in effort.
+    {% endif %}
+  </p>
+</section>
+
+<section class="panel">
+  <h2>Collection coverage</h2>
+  <p>
+    {{ data.coverage.answered }} of {{ data.coverage.total }} requirements are
+    answered by a source that ran.
+  </p>
+  {% if data.coverage.gaps %}
+  <p class="note">
+    No source can answer: {% for gap in data.coverage.gaps %}<code>{{ gap }}</code>{% if not loop.last %}, {% endif %}{% endfor %}.
+  </p>
+  {% endif %}
+  {% if data.coverage.unused_connectors %}
+  <p class="note">Installed but not used by any switched-on question: {{ data.coverage.unused_connectors|join(', ') }}.</p>
+  {% endif %}
+</section>
+
+<section class="panel">
+  <h2>Analyst burden, last {{ days }} days</h2>
+  <table>
+    <tbody>
+      <tr><th>Verdicts recorded</th><td class="num">{{ data.burden.verdicts_recorded }}</td></tr>
+      <tr><th>Decisions made</th><td class="num">{{ data.burden.decisions_made }}</td></tr>
+      <tr><th>Confirmed</th><td class="num">{{ data.burden.confirmed }}</td></tr>
+      <tr><th>Rejected</th><td class="num">{{ data.burden.rejected }}</td></tr>
+      <tr><th>Waiting now</th><td class="num">{{ data.burden.waiting }}</td></tr>
+      <tr><th>Urgent and waiting</th><td class="num">{{ data.burden.urgent_waiting }}</td></tr>
+    </tbody>
+  </table>
+  <p class="note">{{ data.burden.note }}</p>
+</section>
+
+{% if data.false_positives.exceptions %}
+<section class="panel">
+  <h2>What the analyst had to overrule</h2>
+  <table>
+    <thead><tr><th>Rule</th><th class="num">Exceptions</th><th>Examples</th></tr></thead>
+    <tbody>
+      {% for item in data.false_positives.by_rule %}
+      <tr>
+        <td><code>{{ item.rule }}</code></td>
+        <td class="num">{{ item.count }}</td>
+        <td>{{ item.examples|join('; ') }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <p class="note">Grouped by the rule you overruled. A rule overruled often is worth changing.</p>
+</section>
+{% endif %}
+
+<section class="panel">
+  <h2>What cannot be measured here</h2>
+  <table>
+    <tbody>
+      {% for name, reason in data.not_measurable.items() %}
+      <tr><th>{{ name }}</th><td>{{ reason }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+
+{% endblock %}

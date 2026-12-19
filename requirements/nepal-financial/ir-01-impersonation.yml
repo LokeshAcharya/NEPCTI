@@ -1,0 +1,51 @@
+id: IR-01
+question: Is someone preparing to impersonate us?
+rationale: >
+  A lookalike domain is registered, given a certificate, and only then used.
+  Each of those is an observable event before any customer is targeted. In the
+  research behind this tool, connectipss-sample.dpdns.org held a certificate for 29
+  days before anyone noticed it.
+owner: Head of Information Security
+priority: 1
+protects: [customers, institution]
+asset_scope:
+  types: [domain, brand, product]
+selectors:
+  - generator: lookalike
+    params: {max_per_domain: 5000}
+  - generator: combosquat
+  - generator: keyword
+fixtures:
+  - name: a lookalike of a protected bank domain
+    value: nabilbank-kyc.com
+    type: domain
+    satisfies: true
+  - name: a name that imitates nobody here
+    value: an-unrelated-shop.example
+    type: domain
+    satisfies: false
+# One example this requirement should reach and one it should not. A
+# requirement whose selectors reach nothing looks exactly like a quiet
+# week, which is the failure this framework exists to avoid.
+needs:
+  - lookalike_discovery
+  - certificate_evidence
+  - dns_evidence
+# Why these and not whatever accepts the selector: a lookalike is found by discovery, confirmed by a certificate, and shown
+# to be live by DNS. Reputation does not discover it: none of the six
+# confirmed hosts in this project's research appeared in a public feed.
+connectors: auto
+enrichment: [dns_a, dns_mx, cert, registration_age, cluster]
+# registration_age is unavailable for .ph and reachable for .np only
+# through the registry's own lookup, so cert first_seen carries the age
+# signal in exactly the namespaces this tool exists for.
+schedule: daily
+acceptance: >
+  Every generated lookalike of a critical domain has been checked for existence
+  within the last 48 hours, and every new match has been triaged.
+severity:
+  - {when: content_and_certificate, level: high}
+  - {when: first_seen_within_7_days, level: high}
+  - {when: shared_parking_ip, level: low}
+outputs: [queue, sigma, rpz]
+recommended: true

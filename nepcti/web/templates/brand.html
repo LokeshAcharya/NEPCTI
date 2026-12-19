@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+{% block title %}{{ brand.id }}{% endblock %}
+
+{% block content %}
+<div class="panel">
+  <div class="panel-head">
+    <h1>{{ brand.name }}</h1>
+    <span class="chips">
+      <span class="chip">{{ brand.id }}</span>
+      <span class="chip">{{ brand.sector }}</span>
+    </span>
+  </div>
+  {% if not domains %}
+    <p class="problem">This institution has no official domain in the target
+      list. Nothing here can protect it: there is no name for a lookalike to be
+      close to, and no domain on which to publish SPF, DKIM or DMARC.</p>
+  {% endif %}
+</div>
+
+{% if domains %}
+<div class="panel">
+  <h2>Official domains</h2>
+  <div class="table-scroll">
+    <table>
+      <thead><tr><th>Domain</th><th>Status</th><th>Ending</th>
+        <th>DMARC</th><th>SPF</th><th>Spoofable</th></tr></thead>
+      <tbody>
+        {% for row in domains %}
+          {% set p = (posture | selectattr('domain', 'equalto', row.domain) | list | first) %}
+          <tr>
+            <td class="mono">{{ row.domain }}</td>
+            <td>{{ row.status or '' }}</td>
+            <td class="mono">{{ row.suffix or '' }}</td>
+            <td>{% if p %}{{ p.dmarc_policy or 'absent' }}{% else %}not audited{% endif %}</td>
+            <td>{% if p %}{{ p.spf_policy or 'absent' }}{% else %}&mdash;{% endif %}</td>
+            <td>
+              {% if p %}
+                {% set tone = {'yes':'block','partly':'alert','no':'allow','unknown':'monitor'}[p.spoofable] %}
+                <span class="pill {{ tone }}">
+                  {% if p.spoofable == 'yes' %}spoofable
+                  {% elif p.spoofable == 'no' %}protected
+                  {% else %}{{ p.spoofable }}{% endif %}
+                </span>
+              {% else %}&mdash;{% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+
+{% if indicators %}
+<div class="panel">
+  <h2>Indicators against this institution</h2>
+  <div class="table-scroll">
+    <table>
+      <thead><tr><th>Name</th><th>Label</th><th>Blocking</th><th>Status</th><th></th></tr></thead>
+      <tbody>
+        {% for row in indicators %}
+          <tr>
+            <td class="mono">{{ row.host }}</td>
+            <td>{{ row.label or row.kind }}</td>
+            <td>{% if row.to_ids %}<span class="pill block">yes</span>
+                {% else %}<span class="chip">no</span>{% endif %}</td>
+            <td>{{ row.status }}</td>
+            <td><a href="{{ url_for('check', q=row.host) }}">Check</a></td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+
+<div class="panel">
+  <div class="panel-head">
+    <h2>Generated lookalikes</h2>
+    <nav class="tabs">
+      <a href="{{ url_for('brand_page', brand_id=brand.id) }}"
+         {% if not registered_only and not algorithm %}aria-current="page"{% endif %}>All</a>
+      <a href="{{ url_for('brand_page', brand_id=brand.id, registered='1') }}"
+         {% if registered_only %}aria-current="page"{% endif %}>Registered only</a>
+    </nav>
+  </div>
+  <p class="note">Possible lookalikes generated from the official domains. Only the registered ones exist, so read that column first.</p>
+
+  {% if algorithms %}
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th>Algorithm</th><th class="num">Generated</th>
+          <th class="num">Registered</th><th></th></tr></thead>
+        <tbody>
+          {% for row in algorithms %}
+            <tr>
+              <td class="mono">{{ row.algorithm }}</td>
+              <td class="num">{{ row.n }}</td>
+              <td class="num">{{ row.registered or 0 }}</td>
+              <td><a href="{{ url_for('brand_page', brand_id=brand.id, algorithm=row.algorithm) }}">Show</a></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% endif %}
+
+  {% if variants %}
+    <h2>{{ variants|length }} name{{ '' if variants|length == 1 else 's' }}
+      {% if algorithm %}from {{ algorithm }}{% endif %}</h2>
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th>Name</th><th>From</th><th>Algorithm</th>
+          <th>Exists</th><th></th></tr></thead>
+        <tbody>
+          {% for row in variants %}
+            <tr>
+              <td class="mono">{{ row.host }}</td>
+              <td class="mono">{{ row.base_domain }}</td>
+              <td class="mono">{{ row.algorithm }}</td>
+              <td>
+                {% if row.exists_dns == 1 %}<span class="pill alert">registered</span>
+                {% elif row.exists_dns == 0 %}<span class="chip">not found</span>
+                {% else %}<span class="chip">unchecked</span>{% endif %}
+              </td>
+              <td><a href="{{ url_for('check', q=row.host) }}">Check</a></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="empty">No lookalikes generated yet. Run
+      <span class="mono">nepcti variants</span>.</p>
+  {% endif %}
+</div>
+{% endblock %}

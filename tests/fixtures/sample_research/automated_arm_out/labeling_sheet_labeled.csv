@@ -1,0 +1,6 @@
+host,label,label_source,label_confidence
+samplebank-kyc.example,phishing,sample,high
+login-samplepay.example,suspicious,sample,high
+samplepay99.example,brand_abuse,sample,high
+samplebank-card.example,benign_parked,sample,high
+samplebank-fans.example,,sample,high

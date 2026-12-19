@@ -1,0 +1,39 @@
+id: IR-12
+question: Are we being named on the dark web?
+rationale: >
+  Access to bank systems, customer data and card details is sold and leaked on
+  onion services. Onion addresses have no directory and seed lists go stale, so
+  this question searches an onion search engine for pages that name our brands,
+  and can also watch onion services you name, through Tor. Only pages that name one of our
+  brands are kept, the page text is never stored, addresses on Ahmia's
+  blacklist are never contacted, and no form on those sites is submitted.
+owner: Head of Information Security
+priority: 2
+protects: [customers, institution]
+asset_scope:
+  types: [brand, product]
+selectors:
+  - generator: keyword
+  # To watch named onion services as well, add your own addresses:
+  # - generator: channels
+  #   params:
+  #     onion:
+  #       - <56 characters>.onion
+fixtures:
+  - name: an onion page title naming a bank
+    value: nabil bank customer data
+    type: keyword
+    satisfies: true
+  - name: an onion service nobody asked for
+    value: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.onion
+    type: onion
+    satisfies: false
+needs:
+  - darkweb_mentions
+connectors: [onionsearch, onion]
+schedule: daily
+acceptance: >
+  Every brand keyword has been searched and every named onion service checked
+  within the last 48 hours, and every page naming an institution has been
+  reviewed by an analyst.
+outputs: [queue]

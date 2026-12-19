@@ -1,0 +1,1784 @@
+{
+ "ambiguous": {
+  "global": [
+   "CB16",
+   "MF18"
+  ],
+  "himalayan": [
+   "CB06",
+   "MF14"
+  ],
+  "laxmi": [
+   "CB10",
+   "MF13"
+  ],
+  "nicasia": [
+   "CB15",
+   "MF37"
+  ],
+  "nmb": [
+   "CB17",
+   "MF16"
+  ]
+ },
+ "assets": [
+  {
+   "ambiguous_stem": false,
+   "domains": [
+    "nepalbank.com.np"
+   ],
+   "has_domain": true,
+   "host_tokens": [],
+   "id": "CB01",
+   "name": "Nepal Bank Ltd.",
+   "sector": "commercial_bank",
+   "stem": "",
+   "text_tokens": [
+    "nepal-bank",
+    "nepalbank"
+   ],
+   "tokens": [
+    "nepal-bank",
+    "nepalbank"
+   ],
+   "unmatchable_in_text": false
+  },
+  {
+   "ambiguous_stem": false,
+   "domains": [
+    "adbl.gov.np"
+   ],
+   "has_domain": true,
+   "host_tokens": [
+    "adbl"
+   ],
+   "id": "CB02",
+   "name": "Agricultural Development Bank Ltd.",
+   "sector": "commercial_bank",
+   "stem": "agricultural",
+   "text_tokens": [
+    "adbank",
+    "agriculturedevelopmentbank"
+   ],
+   "tokens": [
+    "adbank",
+    "agriculturedevelopmentbank"
+   ],
+   "unmatchable_in_text": false
+  },
+  {
+   "ambiguous_stem": false,
+   "domains": [
+    "nabilbank.com"
+   ],
+   "has_domain": true,
+   "host_tokens": [],
+   "id": "CB03",
+   "name": "Nabil Bank Ltd.",
+   "sector": "commercial_bank",
+   "stem": "nabil",
+   "text_tokens": [
+    "nabil",
+    "nabil-bank",
+    "nabilbank"
+   ],
+   "tokens": [
+    "nabil",
+    "nabil-bank",
+    "nabilbank"
+   ],
+   "unmatchable_in_text": false
+  },
+  {
+   "ambiguous_stem": false,
+   "domains": [
+    "nibl.com.np",
+    "nimb.com.np"
+   ],
+   "has_domain": true,
+   "host_tokens": [
+    "nibl",
+    "nimb"
+   ],
+   "id": "CB04",
+   "name": "Nepal Investment Mega Bank Ltd.",
+   "sector": "commercial_bank",
+   "stem": "investment",
+   "text_tokens": [
+    "nepalinvestment",
+    "nimbbank"
+   ],
+   "tokens": [
+    "nepalinvestment",
+    "nimbbank"
+   ],
+   "unmatchable_in_text": false
+  },
+  {
+   "ambiguous_stem": false,
+   "domains": [
+    "sc.com"
+   ],
+   "has_domain": true,
+   "host_tokens": [],
+   "id": "CB05",
+   "name": "Standard Chartered Bank Nepal Ltd.",
+   "sector": "commercial_bank",
+   "stem": "standard",
+   "text_tokens": [
+    "sc-nepal",
+    "scbnepal",
+    "standardchartered"
+   ],
+   "tokens": [
+    "sc-nepal",
+    "scbnepal",
+    "standardchartered"
+   ],
+   "unmatchable_in_text": false
+  },
+  {
+   "ambiguous_stem": true,
+   "domains": [
+    "himalayanbank.com"
+   ],
+   "has_domain": true,
+   "host_tokens": [],
+   "id": "CB06",
+   "name": "Himalayan Bank Ltd.",
+   "sector": "commercial_bank",
+   "stem": "himalayan",
+   "text_tokens": [
+    "himalayan-bank",
+    "himalayanbank"
+   ],
+   "tokens": [
+    "himalayan-bank",
+    "himalayanbank"
+   ],
+   "unmatchable_in_text": false
+  },
+  {
+   "ambiguous_stem": false,
+   "domains": [
+    "nsbl.statebank"
+   ],
+   "has_domain": true,
+   "host_tokens": [
+    "nsbl"
+   ],
+   "id": "CB07",
+   "name": "Nepal SBI Bank Ltd.",
+   "sector": "commercial_bank",
+   "stem": "sbi",
+   "text_tokens": [
+    "nepal-sbi",
+    "nepalsbi",
+    "sbinepal"
+   ],
+   "tokens": [
+    "nepal-sbi",
+    "nepalsbi",
+    "sbinepal"
+   ],
+   "unmatchable_in_text": false
+  },
+  {
+   "ambiguous_stem": false,
+   "domains": [
+    "everestbankltd.com"
+   ],
+   "has_domain": true,
+   "host_tokens": [],
+   "id": "CB08",
+   "name": "Everest Bank Ltd.",
+   "sector": "commercial_bank",
+   "stem": "everest",
+   "text_tokens": [
+    "everest-bank",
+    "everestbank",
+    "everestbankltd"
+   ],
+   "tokens": [
+    "everest-bank",
+    "everestbank",
+    "everestbankltd"
+   ],
+   "unmatchable_in_text": false
+  },
+  {
+   "ambiguous_stem": false,
+   "domains": [
+    "kumaribank.com"
+   ],
+   "has_domain": true,
+   "host_tokens": [],
+   "id": "CB09",
+   "name": "Kumari Bank Ltd.",
+   "sector": "commercial_bank",
+   "stem": "kumari",
+   "text_tokens": [
+    "kumari-bank",
+    "kumaribank"
+   ],
+   "tokens": [
+    "kumari-bank",
+    "kumaribank"
+   ],
+   "unmatchable_in_text": false
+  },
+  {
+   "ambiguous_stem": true,
+   "domains": [
+    "laxmisunrise.com"
+   ],
+   "has_domain": true,
+   "host_tokens": [],
+   "id": "CB10",
+   "name": "Laxmi Sunrise Bank Ltd.",
+   "sector": "commercial_bank",
+   "stem": "laxmi",
+   "text_tokens": [
+    "laxmi-bank",
+    "laxmi-sunrise",
+    "laxmibank",
+    "laxmisunrise"
+   ],
+   "tokens": [
+    "laxmi-bank",
+    "laxmi-sunrise",
+    "laxmibank",
+    "laxmisunrise"
+   ],
+   "unmatchable_in_text": false
+  },
+  {
+   "ambiguous_stem": false,
+   "domains": [
+    "ctznbank.com"
+   ],
+   "has_domain": true,
+   "host_tokens": [],
+   "id": "CB11",
+   "name": "Citizens Bank International Ltd.",
+   "sector": "commercial_bank",
+   "stem": "citizens",
+   "text_tokens": [
+    "citizens-bank",
+    "citizensbank",
+    "ctznbank",
+    "czbil"
+   ],
+   "tokens": [
+    "citizens-bank",
+    "citizensbank",
+    "ctznbank",
+    "czbil"
+   ],
+   "unmatchable_in_text": false
+  },
+  {
+   "ambiguous_stem": false,
+   "domains": [
+    "primebank.com.np"
+   ],
+   "has_domain": true,
+   "host_tokens": [
+    "pcbl"
+   ],
+   "id": "CB12",
+   "name": "Prime Commercial Bank Ltd.",
+   "sector": "commercial_bank",
+   "stem": "prime",
+   "text_tokens": [
+    "prime-bank",
+    "primebank"
+   ],
+   "tokens": [
+    "prime-bank",
+    "primebank"
+   ],
+   "unmatchable_in_text": true
+  },
+  {
+   "ambiguous_stem": false,
+   "domains": [
+    "sanimabank.com"
+   ],
+   "has_domain": true,
+   "host_tokens": [],
+   "id": "CB13",
+   "name": "Sanima Bank Ltd.",
+   "sector": "commercial_bank",
+   "stem": "sanima",
+   "text_tokens": [
+    "sanima",
+    "sanima-bank",
+    "sanimabank"
+   ],
+   "tokens": [
+    "sanima",
+    "sanima-bank",
+    "sanimabank"
+   ],
+   "unmatchable_in_text": false
+  },
+  {
+   "ambiguous_stem": false,
+   "domains": [
+    "machbank.com"
+   ],
+   "has_domain": true,
+   "host_tokens": [],
+   "id": "CB14",
+   "name": "Machhapuchchhre Bank Ltd.",
+   "sector": "commercial_bank",
+   "stem": "machhapuchchhre",
+   "text_tokens": [
+    "machbank",
+    "machhapuchchhre",
+    "machhapuchhre"
+   ],
+   "tokens": [
+    "machbank",
+    "machhapuchchhre",
+    "machhapuchhre"
+   ],
+   "unmatchable_in_text": false
+  },
+  {
+   "ambiguous_stem": true,
+   "domains": [
+    "nicasiabank.com"
+   ],
+   "has_domain": true,
+   "host_tokens": [],
+   "id": "CB15",
+   "name": "NIC Asia Bank Ltd.",
+   "sector": "commercial_bank",
+   "stem": "nicasia",
+   "text_tokens": [
+    "nic-asia",
+    "nicasia",
+    "nicasiabank"
+   ],
+   "tokens": [
+    "nic-asia",
+    "nicasia",
+    "nicasiabank"
+   ],
+   "unmatchable_in_text": false
+  },
+  {
+   "ambiguous_stem": true,
+   "domains": [
+    "globalimebank.com"
+   ],
+   "has_domain": true,
+   "host_tokens": [
+    "gibl"
+   ],
+   "id": "CB16",
+   "name": "Global IME Bank Ltd.",
+   "sector": "commercial_bank",
+   "stem": "global",
+   "text_tokens": [
+    "global-ime",
+    "globalime",
+    "globalimebank"
+   ],
+   "tokens": [
+    "global-ime",
+    "globalime",
+    "globalimebank"
+   ],
+   "unmatchable_in_text": true
+  },
+  {
+   "ambiguous_stem": true,
+   "domains": [
+    "nmb.com.np"
+   ],
+   "has_domain": true,
+   "host_tokens": [],
+   "id": "CB17",
+   "name": "NMB Bank Ltd.",
+   "sector": "commercial_bank",
+   "stem": "nmb",
+   "text_tokens": [
+    "nmb-bank",
+    "nmbbank",
+    "nmbnepal"
+   ],
+   "tokens": [
+    "nmb-bank",
+    "nmbbank",
+    "nmbnepal"
+   ],
+   "unmatchable_in_text": false
+  },
+  {
+   "ambiguous_stem": false,
+   "domains": [
+    "prabhubank.com"
+   ],
+   "has_domain": true,
+   "host_tokens": [],
+   "id": "CB18",
+   "name": "Prabhu Bank Ltd.",
+   "sector": "commercial_bank",
+   "stem": "prabhu",
+   "text_tokens": [
+    "prabhu-bank",
+    "prabhubank"
+   ],
+   "tokens": [
+    "prabhu-bank",
+    "prabhubank"
+   ],
+   "unmatchable_in_text": false
+  },
+  {
+   "ambiguous_stem": false,
+   "domains": [
+    "siddharthabank.com"
+   ],
+   "has_domain": true,
+   "host_tokens": [],
+   "id": "CB19",
+   "name": "Siddhartha Bank Ltd.",
+   "sector": "commercial_bank",
+   "stem": "siddhartha",
+   "text_tokens": [
+    "siddhartha-bank",
+    "siddharthabank"
+   ],
+   "tokens": [
+    "siddhartha-bank",
+    "siddharthabank"
+   ],
+   "unmatchable_in_text": false
+  },
+  {
+   "ambiguous_stem": false,
+   "domains": [
+    "rbb.com.np"
+   ],
+   "has_domain": true,
+   "host_tokens": [
+    "rbb",
+    "rbbl"
+   ],
+   "id": "CB20",
+   "name": "Rastriya Banijya Bank Ltd.",
+   "sector": "commercial_bank",
+   "stem": "rastriya",
+   "text_tokens": [
+    "rastriyabanijya",
+    "rbbank"
+   ],
+   "tokens": [
+    "rastriyabanijya",
+    "rbbank"
+   ],
+   "unmatchable_in_text": false
+  },
+  {
+   "ambiguous_stem": false,
+   "domains": [
+    "nirdhan.com.np"
+   ],
+   "has_domain": true,
+   "host_tokens": [],
+   "id": "MF01",
+   "name": "Nirdhan Utthan Laghubitta Bittiya Sanstha Ltd.",
+   "sector": "microfinance",
+   "stem": "nirdhan",
+   "text_tokens": [
+    "nirdhan",
+    "nirdhanutthan"
+   ],
+   "tokens": [
+    "nirdhan",
+    "nirdhanutthan"
+   ],
+   "unmatchable_in_text": false
+  },
+  {
+   "ambiguous_stem": false,
+   "domains": [
+    "deproscbank.com.np"
+   ],
+   "has_domain": true,
+   "host_tokens": [],
+   "id": "MF02",
+   "name": "Deprosc Laghubitta Bittiya Sanstha Ltd.",
+   "sector": "microfinance",
+   "stem": "deprosc",
+   "text_tokens": [
+    "deprosc"
+   ],
+   "tokens": [
+    "deprosc"
+   ],
+   "unmatchable_in_text": false
+  },
+  {
+   "ambiguous_stem": false,
+   "domains": [
+    "chhimekbank.org",
+    "chhimekbank.org.np"
+   ],
+   "has_domain": true,
+   "host_tokens": [],
+   "id": "MF03",
+   "name": "Chhimek Laghubitta Bittiya Sanstha Ltd.",
+   "sector": "microfinance",
+   "stem": "chhimek",
+   "text_tokens": [
+    "chhimek",
+    "chhimekbank",
+    "chimek"
+   ],
+   "tokens": [
+    "chhimek",
+    "chhimekbank",
+    "chimek"
+   ],
+   "unmatchable_in_text": false
+  },
+  {
+   "ambiguous_stem": false,
+   "domains": [
+    "swbbl.com.np"
+   ],
+   "has_domain": true,
+   "host_tokens": [],
+   "id": "MF04",
+   "name": "Swabalamban Laghubitta Bittiya Sanstha Ltd.",
+   "sector": "microfinance",
+   "stem": "swabalamban",
+   "text_tokens": [
+    "swabalamban",
+    "swbbl"
+   ],
+   "tokens": [
+    "swabalamban",
+    "swbbl"
+   ],
+   "unmatchable_in_text": false
+  },
+  {
+   "ambiguous_stem": false,
+   "domains": [
+    "skbbl.com.np"
+   ],
+   "has_domain": true,
+   "host_tokens": [],
+   "id": "MF05",
+   "name": "Sana Kisan Bikas Laghubitta Bittiya Sanstha Ltd.",
+   "sector": "microfinance",
+   "stem": "sanakisan",
+   "text_tokens": [
+    "sana-kisan",
+    "sanakisan",
+    "skbbl"
+   ],
+   "tokens": [
+    "sana-kisan",
+    "sanakisan",
+    "skbbl"
+   ],
+   "unmatchable_in_text": false
+  },
+  {
+   "ambiguous_stem": false,
+   "domains": [
+    "nerudemirmire.com.np"
+   ],
+   "has_domain": true,
+   "host_tokens": [],
+   "id": "MF06",
+   "name": "Nerude Mirmire Laghubitta Bittiya Sanstha Ltd.",
+   "sector": "microfinance",
+   "stem": "nerude",
+   "text_tokens": [
+    "mirmire",
+    "nerude",
+    "nerudemirmire"
+   ],
+   "tokens": [
+    "mirmire",
+    "nerude",
+    "nerudemirmire"
+   ],
+   "unmatchable_in_text": false
+  },
+  {
+   "ambiguous_stem": false,
+   "domains": [
+    "mlbbank.com.np"
+   ],
+   "has_domain": true,
+   "host_tokens": [],
+   "id": "MF07",
+   "name": "Mithila Laghubitta Bittiya Sanstha Ltd.",
+   "sector": "microfinance",
+   "stem": "mithila",
+   "text_tokens": [
+    "mithila",
+    "mithila-laghubitta",
+    "mithilalaghubitta",
+    "mlbbank"
+   ],
+   "tokens": [
+    "mithila",
+    "mithila-laghubitta",
+    "mithilalaghubitta",
+    "mlbbank"
+   ],
+   "unmatchable_in_text": false
+  },
+  {
+   "ambiguous_stem": false,
+   "domains": [],
+   "has_domain": false,
+   "host_tokens": [],
+   "id": "MF08",
+   "name": "Sworojagar Laghubitta Bittiya Sanstha Ltd.",
+   "sector": "microfinance",
+   "stem": "sworojagar",
+   "text_tokens": [
+    "slbbl",
+    "swarojgar",
+    "sworojagar",
+    "sworojgar"
+   ],
+   "tokens": [
+    "slbbl",
+    "swarojgar",
+    "sworojagar",
+    "sworojgar"
+   ],
+   "unmatchable_in_text": false
+  },
+  {
+   "ambiguous_stem": false,
+   "domains": [
+    "fmdb.com.np"
+   ],
+   "has_domain": true,
+   "host_tokens": [],
+   "id": "MF09",
+   "name": "First Microfinance Laghubitta Bittiya Sanstha Ltd.",
+   "sector": "microfinance",
+   "stem": "first",
+   "text_tokens": [
+    "first-microfinance",
+    "firstmicrofinance"
+   ],
+   "tokens": [
+    "first-microfinance",
+    "firstmicrofinance"
+   ],
+   "unmatchable_in_text": true
+  },
+  {
+   "ambiguous_stem": false,
+   "domains": [
+    "kalikabank.com.np"
+   ],
+   "has_domain": true,
+   "host_tokens": [],
+   "id": "MF10",
+   "name": "Kalika Laghubitta Bittiya Sanstha Ltd.",
+   "sector": "microfinance",
+   "stem": "kalika",
+   "text_tokens": [
+    "kalika",
+    "kalika-laghubitta",
+    "kalikabank",
+    "kalikalaghubitta"
+   ],
+   "tokens": [
+    "kalika",
+    "kalika-laghubitta",
+    "kalikabank",
+    "kalikalaghubitta"
+   ],
+   "unmatchable_in_text": false
+  },
+  {
+   "ambiguous_stem": false,
+   "domains": [
+    "jucbank.com.np"
+   ],
+   "has_domain": true,
+   "host_tokens": [],
+   "id": "MF11",
+   "name": "Janautthan Samudayik Laghubitta Bittiya Sanstha Ltd.",
+   "sector": "microfinance",
+   "stem": "janautthan",
+   "text_tokens": [
+    "janautthan",
+    "jucbank"
+   ],
+   "tokens": [
+    "janautthan",
+    "jucbank"
+   ],
+   "unmatchable_in_text": false
+  },
+  {
+   "ambiguous_stem": false,
+   "domains": [
+    "swmfi.com.np"
+   ],
+   "has_domain": true,
+   "host_tokens": [],
+   "id": "MF12",
+   "name": "Suryodaya Womi Laghubitta Bittiya Sanstha Ltd.",
+   "sector": "microfinance",
+   "stem": "suryodaya",
+   "text_tokens": [
+    "suryodaya",
+    "suryodayawomi",
+    "swmfi"
+   ],
+   "tokens": [
+    "suryodaya",
+    "suryodayawomi",
+    "swmfi"
+   ],
+   "unmatchable_in_text": false
+  },
+  {
+   "ambiguous_stem": true,
+   "domains": [
+    "laxmilaghu.com.np",
+    "llbs.com.np"
+   ],
+   "has_domain": true,
+   "host_tokens": [
+    "llbs"
+   ],
+   "id": "MF13",
+   "name": "Laxmi Laghubitta Bittiya Sanstha Ltd.",
+   "sector": "microfinance",
+   "stem": "laxmi",
+   "text_tokens": [
+    "laxmilaghu",
+    "laxmilaghubitta"
+   ],
+   "tokens": [
+    "laxmilaghu",
+    "laxmilaghubitta"
+   ],
+   "unmatchable_in_text": false
+  },
+  {
+   "ambiguous_stem": true,
+   "domains": [
+    "himalayanlaghubitta.com"
+   ],
+   "has_domain": true,
+   "host_tokens": [],
+   "id": "MF14",
+   "name": "Himalayan Laghubitta Bittiya Sanstha Ltd.",
+   "sector": "microfinance",
+   "stem": "himalayan",
+   "text_tokens": [
+    "himalayanlaghubitta"
+   ],
+   "tokens": [
+    "himalayanlaghubitta"
+   ],
+   "unmatchable_in_text": false
+  },
+  {
+   "ambiguous_stem": false,
+   "domains": [
+    "vlbs.com.np"
+   ],
+   "has_domain": true,
+   "host_tokens": [],
+   "id": "MF15",
+   "name": "Vijaya Laghubitta Bittiya Sanstha Ltd.",
+   "sector": "microfinance",
+   "stem": "vijaya",
+   "text_tokens": [
+    "vijaya",
+    "vijayalaghubitta",
+    "vijaylaghubitta"
+   ],
+   "tokens": [
+    "vijaya",
+    "vijayalaghubitta",
+    "vijaylaghubitta"
+   ],
+   "unmatchable_in_text": false
+  },
+  {
+   "ambiguous_stem": true,
+   "domains": [
+    "nmbmicrofinance.com"
+   ],
+   "has_domain": true,
+   "host_tokens": [],
+   "id": "MF16",
+   "name": "NMB Laghubitta Bittiya Sanstha Ltd.",
+   "sector": "microfinance",
+   "stem": "nmb",
+   "text_tokens": [
+    "nmblaghubitta",
+    "nmbmicrofinance"
+   ],
+   "tokens": [
+    "nmblaghubitta",
+    "nmbmicrofinance"
+   ],
+   "unmatchable_in_text": false
+  },
+  {
+   "ambiguous_stem": false,
+   "domains": [
+    "forwardmfbank.com.np"
+   ],
+   "has_domain": true,
+   "host_tokens": [],
+   "id": "MF17",
+   "name": "Forward Microfinance Laghubitta Bittiya Sanstha Ltd.",
+   "sector": "microfinance",
+   "stem": "forward",
+   "text_tokens": [
+    "forwardlaghubitta",
+    "forwardmfbank",
+    "forwardmicrofinance"
+   ],
+   "tokens": [
+    "forwardlaghubitta",
+    "forwardmfbank",
+    "forwardmicrofinance"
+   ],
+   "unmatchable_in_text": true
+  },
+  {
+   "ambiguous_stem": true,
+   "domains": [
+    "gilb.com.np"
+   ],
+   "has_domain": true,
+   "host_tokens": [],
+   "id": "MF18",
+   "name": "Global IME Laghubitta Bittiya Sanstha Ltd.",
+   "sector": "microfinance",
+   "stem": "global",
+   "text_tokens": [
+    "globalimelaghubitta"
+   ],
+   "tokens": [
+    "globalimelaghubitta"
+   ],
+   "unmatchable_in_text": true
+  },
+  {
+   "ambiguous_stem": false,
+   "domains": [
+    "mslbsl.com.np"
+   ],
+   "has_domain": true,
+   "host_tokens": [],
+   "id": "MF19",
+   "name": "Mahuli Laghubitta Bittiya Sanstha Ltd.",
+   "sector": "microfinance",
+   "stem": "mahuli",
+   "text_tokens": [
+    "mahuli",
+    "mslbsl"
+   ],
+   "tokens": [
+    "mahuli",
+    "mslbsl"
+   ],
+   "unmatchable_in_text": false
+  },
+  {
+   "ambiguous_stem": false,
+   "domains": [
+    "meromicrofinance.com"
+   ],
+   "has_domain": true,
+   "host_tokens": [],
+   "id": "MF20",
+   "name": "Meromicrofinance Laghubitta Bittiya Sanstha Ltd.",
+   "sector": "microfinance",
+   "stem": "meromicrofinance",
+   "text_tokens": [
+    "mero-microfinance",
+    "meromicrofinance"
+   ],
+   "tokens": [
+    "mero-microfinance",
+    "meromicrofinance"
+   ],
+   "unmatchable_in_text": false
+  },
+  {
+   "ambiguous_stem": false,
+   "domains": [
+    "samata.org.np"
+   ],
+   "has_domain": true,
+   "host_tokens": [],
+   "id": "MF21",
+   "name": "Samata Gharelu Laghubitta Bittiya Sanstha Ltd.",
+   "sector": "microfinance",
+   "stem": "samata",
+   "text_tokens": [
+    "samata-gharelu",
+    "samatagharelu"
+   ],
+   "tokens": [
+    "samata-gharelu",
+    "samatagharelu"
+   ],
+   "unmatchable_in_text": false
+  },
+  {
+   "ambiguous_stem": false,
+   "domains": [
+    "rsdcmf.com"
+   ],
+   "has_domain": true,
+   "host_tokens": [
+    "rsdc"
+   ],
+   "id": "MF22",
+   "name": "RSDC Laghubitta Bittiya Sanstha Ltd.",
+   "sector": "microfinance",
+   "stem": "rsdc",
+   "text_tokens": [
+    "rsdclaghubitta",
+    "rsdcmf"
+   ],
+   "tokens": [
+    "rsdclaghubitta",
+    "rsdcmf"
+   ],
+   "unmatchable_in_text": false
+  },
+  {
+   "ambiguous_stem": false,
+   "domains": [
+    "slbsl.com.np"
+   ],
+   "has_domain": true,
+   "host_tokens": [],
+   "id": "MF23",
+   "name": "Samudayik Laghubitta Bittiya Sanstha Ltd.",
+   "sector": "microfinance",
+   "stem": "samudayik",
+   "text_tokens": [
+    "samudayik",
+    "samudayiklaghubitta",
+    "slbsl"
+   ],
+   "tokens": [
+    "samudayik",
+    "samudayiklaghubitta",
+    "slbsl"
+   ],
+   "unmatchable_in_text": false
+  },
+  {
+   "ambiguous_stem": false,
+   "domains": [
+    "nationalmicrofinance.com.np"
+   ],
+   "has_domain": true,
+   "host_tokens": [],
+   "id": "MF24",
+   "name": "National Microfinance Laghubitta Bittiya Sanstha Ltd.",
+   "sector": "microfinance",
+   "stem": "",
+   "text_tokens": [
+    "nationallaghubitta",
+    "nationalmicrofinance"
+   ],
+   "tokens": [
+    "nationallaghubitta",
+    "nationalmicrofinance"
+   ],
+   "unmatchable_in_text": false
+  },
+  {
+   "ambiguous_stem": false,
+   "domains": [
+    "gblbs.com.np"
+   ],
+   "has_domain": true,
+   "host_tokens": [],
+   "id": "MF25",
+   "name": "Grameen Bikas Laghubitta Bittiya Sanstha Ltd.",
+   "sector": "microfinance",
+   "stem": "grameen",
+   "text_tokens": [
+    "gblbs",
+    "grameen-bikas",
+    "grameenbikas"
+   ],
+   "tokens": [
+    "gblbs",
+    "grameen-bikas",
+    "grameenbikas"
+   ],
+   "unmatchable_in_text": false
+  },
+  {
+   "ambiguous_stem": false,
+   "domains": [
+    "slbbl.com.np",
+    "weannepal.com"
+   ],
+   "has_domain": true,
+   "host_tokens": [],
+   "id": "MF26",
+   "name": "Wean Nepal Laghubitta Bittiya Sanstha Ltd.",
+   "sector": "microfinance",
+   "stem": "wean",
+   "text_tokens": [
+    "wean-nepal",
+    "weannepal"
+   ],
+   "tokens": [
+    "wean-nepal",
+    "weannepal"
+   ],
+   "unmatchable_in_text": false
+  },
+  {
+   "ambiguous_stem": false,
+   "domains": [
+    "unnatislbs.com.np"
+   ],
+   "has_domain": true,
+   "host_tokens": [],
+   "id": "MF27",
+   "name": "Unnati Sahakarya Laghubitta Bittiya Sanstha Ltd.",
+   "sector": "microfinance",
+   "stem": "unnati",
+   "text_tokens": [
+    "unnatilaghubitta",
+    "unnatisahakarya",
+    "unnatislbs"
+   ],
+   "tokens": [
+    "unnatilaghubitta",
+    "unnatisahakarya",
+    "unnatislbs"
+   ],
+   "unmatchable_in_text": false
+  },
+  {
+   "ambiguous_stem": false,
+   "domains": [
+    "nadeplaghubitta.com"
+   ],
+   "has_domain": true,
+   "host_tokens": [],
+   "id": "MF28",
+   "name": "NADEP Laghubitta Bittiya Sanstha Ltd.",
+   "sector": "microfinance",
+   "stem": "nadep",
+   "text_tokens": [
+    "nadep",
+    "nadeplaghubitta"
+   ],
+   "tokens": [
+    "nadep",
+    "nadeplaghubitta"
+   ],
+   "unmatchable_in_text": false
+  },
+  {
+   "ambiguous_stem": false,
+   "domains": [
+    "supportmicrofinance.com.np"
+   ],
+   "has_domain": true,
+   "host_tokens": [],
+   "id": "MF29",
+   "name": "Support Laghubitta Bittiya Sanstha Ltd.",
+   "sector": "microfinance",
+   "stem": "support",
+   "text_tokens": [
+    "supportlaghubitta",
+    "supportmicrofinance"
+   ],
+   "tokens": [
+    "support",
+    "supportlaghubitta",
+    "supportmicrofinance"
+   ],
+   "unmatchable_in_text": true
+  },
+  {
+   "ambiguous_stem": false,
+   "domains": [
+    "aarambhachautari.com"
+   ],
+   "has_domain": true,
+   "host_tokens": [],
+   "id": "MF30",
+   "name": "Aarambha Chautari Laghubitta Bittiya Sanstha Ltd.",
+   "sector": "microfinance",
+   "stem": "aarambha",
+   "text_tokens": [
+    "aarambha",
+    "aarambhachautari",
+    "arambha"
+   ],
+   "tokens": [
+    "aarambha",
+    "aarambhachautari",
+    "arambha"
+   ],
+   "unmatchable_in_text": false
+  },
+  {
+   "ambiguous_stem": false,
+   "domains": [
+    "ashamicrofinance.com.np"
+   ],
+   "has_domain": true,
+   "host_tokens": [
+    "asha"
+   ],
+   "id": "MF31",
+   "name": "Asha Laghubitta Bittiya Sanstha Ltd.",
+   "sector": "microfinance",
+   "stem": "asha",
+   "text_tokens": [
+    "ashalaghubitta",
+    "ashamicrofinance"
+   ],
+   "tokens": [
+    "ashalaghubitta",
+    "ashamicrofinance"
+   ],
+   "unmatchable_in_text": false
+  },
+  {
+   "ambiguous_stem": false,
+   "domains": [
+    "glbsl.com.np"
+   ],
+   "has_domain": true,
+   "host_tokens": [],
+   "id": "MF32",
+   "name": "Gurans Laghubitta Bittiya Sanstha Ltd.",
+   "sector": "microfinance",
+   "stem": "gurans",
+   "text_tokens": [
+    "glbsl",
+    "gurans",
+    "guranslaghubitta"
+   ],
+   "tokens": [
+    "glbsl",
+    "gurans",
+    "guranslaghubitta"
+   ],
+   "unmatchable_in_text": false
+  },
+  {
+   "ambiguous_stem": false,
+   "domains": [
+    "ganapatimicro.com.np"
+   ],
+   "has_domain": true,
+   "host_tokens": [],
+   "id": "MF33",
+   "name": "Ganapati Laghubitta Bittiya Sanstha Ltd.",
+   "sector": "microfinance",
+   "stem": "ganapati",
+   "text_tokens": [
+    "ganapati",
+    "ganapatilaghubitta",
+    "ganapatimicro"
+   ],
+   "tokens": [
+    "ganapati",
+    "ganapatilaghubitta",
+    "ganapatimicro"
+   ],
+   "unmatchable_in_text": false
+  },
+  {
+   "ambiguous_stem": false,
+   "domains": [
+    "infinitylbsl.com.np"
+   ],
+   "has_domain": true,
+   "host_tokens": [],
+   "id": "MF34",
+   "name": "Infinity Laghubitta Bittiya Sanstha Ltd.",
+   "sector": "microfinance",
+   "stem": "infinity",
+   "text_tokens": [
+    "infinitylaghubitta",
+    "infinitylbsl",
+    "infinitymicrofinance"
+   ],
+   "tokens": [
+    "infinity",
+    "infinitylaghubitta",
+    "infinitylbsl",
+    "infinitymicrofinance"
+   ],
+   "unmatchable_in_text": true
+  },
+  {
+   "ambiguous_stem": false,
+   "domains": [
+    "swabhimaanlaghubitta.com.np"
+   ],
+   "has_domain": true,
+   "host_tokens": [],
+   "id": "MF35",
+   "name": "Swabhiman Laghubitta Bittiya Sanstha Ltd.",
+   "sector": "microfinance",
+   "stem": "swabhiman",
+   "text_tokens": [
+    "swabhimaan",
+    "swabhimaanlaghubitta",
+    "swabhiman"
+   ],
+   "tokens": [
+    "swabhimaan",
+    "swabhimaanlaghubitta",
+    "swabhiman"
+   ],
+   "unmatchable_in_text": false
+  },
+  {
+   "ambiguous_stem": false,
+   "domains": [
+    "sampadalaghubitta.com.np"
+   ],
+   "has_domain": true,
+   "host_tokens": [],
+   "id": "MF36",
+   "name": "Sampada Laghubitta Bittiya Sanstha Ltd.",
+   "sector": "microfinance",
+   "stem": "sampada",
+   "text_tokens": [
+    "sampada",
+    "sampada-laghubitta",
+    "sampadalaghubitta"
+   ],
+   "tokens": [
+    "sampada",
+    "sampada-laghubitta",
+    "sampadalaghubitta"
+   ],
+   "unmatchable_in_text": false
+  },
+  {
+   "ambiguous_stem": true,
+   "domains": [
+    "nicasialaghubitta.com"
+   ],
+   "has_domain": true,
+   "host_tokens": [],
+   "id": "MF37",
+   "name": "NIC Asia Laghubitta Bittiya Sanstha Ltd.",
+   "sector": "microfinance",
+   "stem": "nicasia",
+   "text_tokens": [
+    "nicasialaghubitta",
+    "nicasiamicrofinance"
+   ],
+   "tokens": [
+    "nicasialaghubitta",
+    "nicasiamicrofinance"
+   ],
+   "unmatchable_in_text": false
+  },
+  {
+   "ambiguous_stem": false,
+   "domains": [
+    "mlbsl.com.np"
+   ],
+   "has_domain": true,
+   "host_tokens": [],
+   "id": "MF38",
+   "name": "Mahila Laghubitta Bittiya Sanstha Ltd.",
+   "sector": "microfinance",
+   "stem": "mahila",
+   "text_tokens": [
+    "mahila",
+    "mahilalaghubitta",
+    "mlbsl"
+   ],
+   "tokens": [
+    "mahila",
+    "mahilalaghubitta",
+    "mlbsl"
+   ],
+   "unmatchable_in_text": false
+  },
+  {
+   "ambiguous_stem": false,
+   "domains": [
+    "manushilbs.com.np"
+   ],
+   "has_domain": true,
+   "host_tokens": [],
+   "id": "MF39",
+   "name": "Manushi Laghubitta Bittiya Sanstha Ltd.",
+   "sector": "microfinance",
+   "stem": "manushi",
+   "text_tokens": [
+    "manushi",
+    "manushilaghubitta",
+    "manushilbs"
+   ],
+   "tokens": [
+    "manushi",
+    "manushilaghubitta",
+    "manushilbs"
+   ],
+   "unmatchable_in_text": false
+  },
+  {
+   "ambiguous_stem": false,
+   "domains": [
+    "uniquenepalmicrofinance.com.np"
+   ],
+   "has_domain": true,
+   "host_tokens": [],
+   "id": "MF40",
+   "name": "Unique Nepal Laghubitta Bittiya Sanstha Ltd.",
+   "sector": "microfinance",
+   "stem": "unique",
+   "text_tokens": [
+    "uniquelaghubitta",
+    "uniquenepal",
+    "uniquenepalmicrofinance"
+   ],
+   "tokens": [
+    "uniquelaghubitta",
+    "uniquenepal",
+    "uniquenepalmicrofinance"
+   ],
+   "unmatchable_in_text": true
+  },
+  {
+   "ambiguous_stem": false,
+   "domains": [
+    "ulbsl.com.np"
+   ],
+   "has_domain": true,
+   "host_tokens": [],
+   "id": "MF41",
+   "name": "Upakar Laghubitta Bittiya Sanstha Ltd.",
+   "sector": "microfinance",
+   "stem": "upakar",
+   "text_tokens": [
+    "ulbsl",
+    "upakar",
+    "upakarlaghubitta"
+   ],
+   "tokens": [
+    "ulbsl",
+    "upakar",
+    "upakarlaghubitta"
+   ],
+   "unmatchable_in_text": false
+  },
+  {
+   "ambiguous_stem": false,
+   "domains": [
+    "dhaulagiribank.com"
+   ],
+   "has_domain": true,
+   "host_tokens": [],
+   "id": "MF42",
+   "name": "Dhaulagiri Laghubitta Bittiya Sanstha Ltd.",
+   "sector": "microfinance",
+   "stem": "dhaulagiri",
+   "text_tokens": [
+    "dhaulagiri",
+    "dhaulagiribank",
+    "dhaulagirilaghubitta"
+   ],
+   "tokens": [
+    "dhaulagiri",
+    "dhaulagiribank",
+    "dhaulagirilaghubitta"
+   ],
+   "unmatchable_in_text": false
+  },
+  {
+   "ambiguous_stem": false,
+   "domains": [
+    "cycnlbsl.org.np"
+   ],
+   "has_domain": true,
+   "host_tokens": [],
+   "id": "MF43",
+   "name": "CYC Nepal Laghubitta Bittiya Sanstha Ltd.",
+   "sector": "microfinance",
+   "stem": "cyc",
+   "text_tokens": [
+    "cyclaghubitta",
+    "cycnepal",
+    "cycnlbsl"
+   ],
+   "tokens": [
+    "cyclaghubitta",
+    "cycnepal",
+    "cycnlbsl"
+   ],
+   "unmatchable_in_text": false
+  },
+  {
+   "ambiguous_stem": false,
+   "domains": [
+    "nesdosambridha.com"
+   ],
+   "has_domain": true,
+   "host_tokens": [],
+   "id": "MF44",
+   "name": "NESDO Samriddha Laghubitta Bittiya Sanstha Ltd.",
+   "sector": "microfinance",
+   "stem": "nesdo",
+   "text_tokens": [
+    "nesdo",
+    "nesdosambridha",
+    "nesdosamriddha"
+   ],
+   "tokens": [
+    "nesdo",
+    "nesdosambridha",
+    "nesdosamriddha"
+   ],
+   "unmatchable_in_text": false
+  },
+  {
+   "ambiguous_stem": false,
+   "domains": [
+    "swastiklbs.com.np"
+   ],
+   "has_domain": true,
+   "host_tokens": [],
+   "id": "MF45",
+   "name": "Swastik Laghubitta Bittiya Sanstha Ltd.",
+   "sector": "microfinance",
+   "stem": "swastik",
+   "text_tokens": [
+    "swastik",
+    "swastiklaghubitta",
+    "swastiklbs"
+   ],
+   "tokens": [
+    "swastik",
+    "swastiklaghubitta",
+    "swastiklbs"
+   ],
+   "unmatchable_in_text": false
+  },
+  {
+   "ambiguous_stem": false,
+   "domains": [
+    "shrijanshil.org"
+   ],
+   "has_domain": true,
+   "host_tokens": [],
+   "id": "MF46",
+   "name": "Shrijanshil Laghubitta Bittiya Sanstha Ltd.",
+   "sector": "microfinance",
+   "stem": "shrijanshil",
+   "text_tokens": [
+    "shrijanshil",
+    "srijanshil"
+   ],
+   "tokens": [
+    "shrijanshil",
+    "srijanshil"
+   ],
+   "unmatchable_in_text": false
+  },
+  {
+   "ambiguous_stem": false,
+   "domains": [
+    "matribhumimf.com.np"
+   ],
+   "has_domain": true,
+   "host_tokens": [],
+   "id": "MF47",
+   "name": "Matribhumi Laghubitta Bittiya Sanstha Ltd.",
+   "sector": "microfinance",
+   "stem": "matribhumi",
+   "text_tokens": [
+    "matribhumi",
+    "matribhumimf"
+   ],
+   "tokens": [
+    "matribhumi",
+    "matribhumimf"
+   ],
+   "unmatchable_in_text": false
+  },
+  {
+   "ambiguous_stem": false,
+   "domains": [
+    "jeevanbikasmf.com"
+   ],
+   "has_domain": true,
+   "host_tokens": [],
+   "id": "MF48",
+   "name": "Jeevan Bikash Laghubitta Bittiya Sanstha Ltd.",
+   "sector": "microfinance",
+   "stem": "jeevan",
+   "text_tokens": [
+    "jeevanbikas",
+    "jeevanbikash",
+    "jeevanbikasmf"
+   ],
+   "tokens": [
+    "jeevanbikas",
+    "jeevanbikash",
+    "jeevanbikasmf"
+   ],
+   "unmatchable_in_text": false
+  },
+  {
+   "ambiguous_stem": false,
+   "domains": [
+    "aatmanirbhar.com.np"
+   ],
+   "has_domain": true,
+   "host_tokens": [],
+   "id": "MF49",
+   "name": "Aatmanirbhar Laghubitta Bittiya Sanstha Ltd.",
+   "sector": "microfinance",
+   "stem": "aatmanirbhar",
+   "text_tokens": [
+    "aatmanirbhar",
+    "atmanirbhar"
+   ],
+   "tokens": [
+    "aatmanirbhar",
+    "atmanirbhar"
+   ],
+   "unmatchable_in_text": false
+  },
+  {
+   "ambiguous_stem": false,
+   "domains": [],
+   "has_domain": false,
+   "host_tokens": [],
+   "id": "MF50",
+   "name": "Sanjeevani Laghubitta Bittiya Sanstha Ltd.",
+   "sector": "microfinance",
+   "stem": "sanjeevani",
+   "text_tokens": [
+    "sanjeevani",
+    "sanjeevanilaghubitta",
+    "superlaghubitta"
+   ],
+   "tokens": [
+    "sanjeevani",
+    "sanjeevanilaghubitta",
+    "superlaghubitta"
+   ],
+   "unmatchable_in_text": false
+  },
+  {
+   "ambiguous_stem": false,
+   "domains": [
+    "aviyanlaghubitta.com.np"
+   ],
+   "has_domain": true,
+   "host_tokens": [],
+   "id": "MF51",
+   "name": "Aviyan Laghubitta Bittiya Sanstha Ltd.",
+   "sector": "microfinance",
+   "stem": "aviyan",
+   "text_tokens": [
+    "aviyan",
+    "aviyanlaghubitta"
+   ],
+   "tokens": [
+    "aviyan",
+    "aviyanlaghubitta"
+   ],
+   "unmatchable_in_text": false
+  },
+  {
+   "ambiguous_stem": false,
+   "domains": [
+    "esewa.com.np"
+   ],
+   "has_domain": true,
+   "host_tokens": [],
+   "id": "PS01",
+   "name": "eSewa",
+   "sector": "payment",
+   "stem": "esewa",
+   "text_tokens": [
+    "e-sewa",
+    "esewa"
+   ],
+   "tokens": [
+    "e-sewa",
+    "esewa"
+   ],
+   "unmatchable_in_text": false
+  },
+  {
+   "ambiguous_stem": false,
+   "domains": [
+    "khalti.com"
+   ],
+   "has_domain": true,
+   "host_tokens": [],
+   "id": "PS02",
+   "name": "Khalti",
+   "sector": "payment",
+   "stem": "khalti",
+   "text_tokens": [
+    "khalti"
+   ],
+   "tokens": [
+    "khalti"
+   ],
+   "unmatchable_in_text": false
+  },
+  {
+   "ambiguous_stem": false,
+   "domains": [
+    "imepay.com.np"
+   ],
+   "has_domain": true,
+   "host_tokens": [],
+   "id": "PS03",
+   "name": "IME Pay",
+   "sector": "payment",
+   "stem": "imepay",
+   "text_tokens": [
+    "ime-pay",
+    "imepay"
+   ],
+   "tokens": [
+    "ime-pay",
+    "imepay"
+   ],
+   "unmatchable_in_text": false
+  },
+  {
+   "ambiguous_stem": false,
+   "domains": [
+    "connectips.com",
+    "nchl.com.np"
+   ],
+   "has_domain": true,
+   "host_tokens": [
+    "nchl"
+   ],
+   "id": "PS04",
+   "name": "connectIPS (Nepal Clearing House)",
+   "sector": "payment",
+   "stem": "connectips",
+   "text_tokens": [
+    "connect-ips",
+    "connectips",
+    "nepalpay"
+   ],
+   "tokens": [
+    "connect-ips",
+    "connectips",
+    "nepalpay"
+   ],
+   "unmatchable_in_text": false
+  },
+  {
+   "ambiguous_stem": false,
+   "domains": [
+    "fonepay.com"
+   ],
+   "has_domain": true,
+   "host_tokens": [],
+   "id": "PS05",
+   "name": "Fonepay",
+   "sector": "payment",
+   "stem": "fonepay",
+   "text_tokens": [
+    "fonepay"
+   ],
+   "tokens": [
+    "fonepay"
+   ],
+   "unmatchable_in_text": false
+  },
+  {
+   "ambiguous_stem": false,
+   "domains": [
+    "nrb.org.np"
+   ],
+   "has_domain": true,
+   "host_tokens": [
+    "nrb"
+   ],
+   "id": "RG01",
+   "name": "Nepal Rastra Bank",
+   "sector": "regulator",
+   "stem": "rastra",
+   "text_tokens": [
+    "nepalrastrabank",
+    "rastrabank"
+   ],
+   "tokens": [
+    "nepalrastrabank",
+    "rastrabank"
+   ],
+   "unmatchable_in_text": false
+  }
+ ],
+ "counts": {
+  "ambiguous_stems": 5,
+  "cross_sector_stems": 5,
+  "distinct_stems": 70,
+  "host_only_tokens": 13,
+  "institutions": 77,
+  "unmatchable_in_text": 8,
+  "with_domain": 75
+ },
+ "cross_sector": {
+  "global": [
+   "CB16",
+   "MF18"
+  ],
+  "himalayan": [
+   "CB06",
+   "MF14"
+  ],
+  "laxmi": [
+   "CB10",
+   "MF13"
+  ],
+  "nicasia": [
+   "CB15",
+   "MF37"
+  ],
+  "nmb": [
+   "CB17",
+   "MF16"
+  ]
+ },
+ "note": "Test fixture, generated from the sample register with `nepcti prose register`. Not a second source of truth: the register is the database, and this is a snapshot so the prose tests do not each have to ingest it.",
+ "schema": "nepcti-prose-assets-1",
+ "source": "the engine's asset register"
+}
