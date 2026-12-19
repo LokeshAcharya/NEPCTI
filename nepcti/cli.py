@@ -2111,7 +2111,8 @@ def main(argv=None) -> int:
     prose.add_argument("--apply", action="store_true",
                        help="actually delete what the retention window covers")
     prose.add_argument("--file", default="",
-                       help="a saved page, paste or recorded session to read")
+                       help="a saved page, paste, recorded session or"
+                            " picture of a QR code to read")
     prose.add_argument("--platform", default="",
                        help="which platform the analyst saw it on; nothing"
                             " here can tell, so it is not guessed")

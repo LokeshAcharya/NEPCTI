@@ -1,7 +1,7 @@
 [project]
 name = "nepcti"
 version = "0.1.0"
-description = "Phishing indicator engine for Nepal's banking and microfinance sectors"
+description = "Cyber threat intelligence for Nepal's banks, microfinance institutions and payment services"
 requires-python = ">=3.9"
 license = "MIT"
 license-files = ["LICENSE"]

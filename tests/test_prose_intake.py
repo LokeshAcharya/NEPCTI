@@ -283,3 +283,37 @@ def test_a_resubmission_reports_what_is_recorded_not_what_was_typed(
     assert again["published_at"] == "2026-11-20T00:00:00+00:00"
     row = intake.history(prose_conn)[0]
     assert row["platform"] == "facebook"
+
+
+# --- a picture of a QR code, 19 December 2026 -------------------------------
+
+def _picture(name):
+    return os.path.join(os.path.dirname(os.path.abspath(__file__)), "fixtures", name)
+
+
+def test_a_handed_over_qr_code_is_read():
+    from nepcti.prose import qr
+    if not qr.available():
+        pytest.skip("no QR decoder is installed")
+    read = intake.read_file(_picture("qr_lure.png"))
+    assert read["outcome"] == "ok", read
+    assert read["kind"] == "QR code"
+    assert ".vercel.app/verify" in read["text"]
+
+
+def test_a_picture_with_no_qr_code_says_so(tmp_path):
+    from nepcti.prose import qr
+    if not qr.available():
+        pytest.skip("no QR decoder is installed")
+    from PIL import Image
+    path = tmp_path / "blank.png"
+    Image.new("RGB", (80, 80), "white").save(path)
+    read = intake.read_file(str(path))
+    assert read["outcome"] == "empty_verified"
+    assert "no QR code" in read["detail"]
+
+
+def test_a_broken_picture_does_not_crash(tmp_path):
+    path = tmp_path / "broken.png"
+    path.write_bytes(b"\x89PNG not really")
+    assert intake.read_file(str(path))["outcome"] != "ok"

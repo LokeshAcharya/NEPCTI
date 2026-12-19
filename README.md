@@ -1,28 +1,65 @@
 # NepCTI
 
-NepCTI finds websites that imitate Nepal's banks, microfinance institutions and
-payment services. It collects names from public sources, explains why each one
-looks suspicious, lets a person confirm or reject it, and then writes block
-lists for DNS servers, proxies, mail gateways, SIEMs and MISP.
+NepCTI is a cyber threat intelligence tool for Nepal's banks, microfinance
+institutions and payment services. You tell it what your institution needs to
+know. It collects from public sources, explains what it found, lets an analyst
+decide, and sends the result to the security systems you already use.
 
-Nothing is blocked until a person confirms it.
+It runs on one ordinary computer. Nothing is blocked until a person confirms it.
 
 ![Checking a name in the NepCTI console](docs/check.png)
 
-## What it does
+## What it can do
 
-1. **Ask.** You switch on questions, such as "Is someone preparing to
-   impersonate us?". Twelve are included as YAML files.
-2. **Collect.** It searches certificate logs, DNS, urlscan.io, OpenPhish,
-   registration data, Google Play, Reddit, public Telegram channels and
-   ransomware leak sites. Most need no key.
-3. **Check.** Rules flag lookalike names and give a one-sentence reason. A small
-   machine learning model helps order the list. It can raise an alert but can
-   never block.
-4. **Decide.** An analyst confirms or rejects each name in a web console. Every
-   decision is logged.
-5. **Share.** Confirmed names are written as files for BIND, Unbound, dnsmasq,
-   Squid, Postfix, Rspamd, Wazuh, Splunk, Elastic, Sigma, MISP and STIX.
+**Find threats**
+
+- **Lookalike websites:** spots names that imitate your brand, including
+  misspellings and letters swapped for lookalikes from other alphabets.
+- **New certificates and domains:** reports what has appeared since the last
+  check.
+- **Leaks and ransomware:** checks whether you are named on ransomware leak
+  sites, public Telegram channels, Reddit or, if you switch it on, the dark web.
+- **Fake mobile apps:** searches Google Play for apps that use your name.
+
+**Know your own weak points**
+
+- **Email spoofing:** checks SPF, DKIM and DMARC to show which of your domains a
+  criminal could send email as.
+- **Network view:** reads your DNS logs and shows what a block list would have
+  stopped, before you switch on any blocking.
+
+**Understand what was found**
+
+- **Reasons, not just scores:** every flagged name comes with a plain sentence
+  saying why.
+- **Campaigns:** groups sites that share the same servers.
+- **Machine learning:** a small model helps order the list. It can raise an alert
+  but can never block.
+- **Messages and QR codes:** pulls web addresses out of pasted text, a saved
+  page or a picture of a QR code, even when they are written to avoid detection.
+
+**Act on it**
+
+- **Analyst console:** confirm or reject each finding. Every decision is logged.
+- **Block lists and alerts:** writes files for BIND, Unbound, dnsmasq, Squid,
+  Postfix, Rspamd, Wazuh, Splunk, Elastic and Sigma.
+- **Sharing:** exports to MISP and STIX, and has a read-only API.
+- **Reports:** writes a management summary and a warning you can send to
+  customers.
+- **Feedback:** measures how quickly threats are found and which questions are
+  still unanswered.
+
+## How it works
+
+1. **Ask.** Switch on questions, such as "Is someone preparing to impersonate
+   us?" or "Can anyone send mail claiming to be us?". Twelve are included, and
+   you can write your own.
+2. **Collect.** NepCTI asks only the sources that can answer those questions. It
+   has 17, and most need no key.
+3. **Check.** Names are looked up in DNS, tested against the rules and ranked.
+4. **Decide.** An analyst confirms or rejects each one.
+5. **Share.** Confirmed findings go to your other systems.
+6. **Learn.** It shows what was missed and which sources did not answer.
 
 ## Install
 
@@ -95,6 +132,19 @@ Collect for ten minutes, check what was found, and list what needs a decision:
 nepcti run --due --minutes 10
 nepcti enrich
 nepcti queue
+```
+
+Read a suspicious message, or a picture of a QR code someone was sent:
+
+```
+nepcti text message.txt
+nepcti prose intake --file qr.png --platform viber
+```
+
+Check which of your domains a criminal could send email as:
+
+```
+nepcti posture
 ```
 
 Open the web console, then go to <http://127.0.0.1:8787> and sign in:

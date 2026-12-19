@@ -160,6 +160,9 @@ def text_from_har(raw: bytes) -> tuple:
     return joined, detail
 
 
+IMAGE_SUFFIXES = {".png", ".jpg", ".jpeg"}
+
+
 def read_file(path: str) -> dict:
     """Read one handed-over file into text, with no network of any kind."""
     if not os.path.exists(path):
@@ -185,6 +188,16 @@ def read_file(path: str) -> dict:
     elif suffix in JSON_SUFFIXES:
         text = html.unescape(raw.decode("utf-8", errors="replace"))[:MAX_TEXT]
         kind = "export"
+    elif suffix in IMAGE_SUFFIXES:
+        # Only a QR code is read from a picture; its words are not.
+        from . import qr
+        if not qr.available():
+            return {"outcome": source_mod.NOT_COVERED,
+                    "detail": "reading a QR code needs Pillow and pyzbar:"
+                              " pip install pillow pyzbar"}
+        text = "\n".join(str(code) for code in qr.decode_image(raw))[:MAX_TEXT]
+        kind = "QR code"
+        detail = "" if text else "no QR code was found in the picture"
     else:
         return {"outcome": source_mod.NOT_COVERED,
                 "detail": f"this tool does not read {suffix or 'files with no suffix'}"}
