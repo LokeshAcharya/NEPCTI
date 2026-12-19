@@ -174,3 +174,9 @@ do, and [tests/README.md](tests/README.md) shows exactly what that data is.
   [SECURITY.md](SECURITY.md) before making it reachable by others.
 
 Use it for defence, and only on names you have a reason to check.
+
+## Licence
+
+Copyright (c) 2026 Lokesh Acharya. Released under the [MIT License](LICENSE):
+you may use, change and share NepCTI, as long as you keep the copyright notice.
+It comes with no warranty.
