@@ -77,6 +77,7 @@ CREATE TABLE IF NOT EXISTS posture (
 
 
 def init_schema(conn) -> None:
+    """Create the posture table if it does not exist."""
     conn.executescript(SCHEMA)
     conn.commit()
 
@@ -306,6 +307,7 @@ FIELDS = (
 
 
 def save(conn, row: dict) -> None:
+    """Store the mail posture of one domain, replacing any earlier result."""
     columns = ", ".join(FIELDS)
     placeholders = ", ".join("?" for _ in FIELDS)
     conn.execute(
@@ -317,6 +319,7 @@ def save(conn, row: dict) -> None:
 
 def audit_all(conn, resolver, limit=None, brand_id=None, check_dkim=True,
               progress=None) -> dict:
+    """Check SPF, DMARC and optionally DKIM for every official domain and store the results."""
     init_schema(conn)
     query = (
         "SELECT o.domain, o.brand_id, b.sector FROM official_domains o "
@@ -344,6 +347,7 @@ def audit_all(conn, resolver, limit=None, brand_id=None, check_dkim=True,
 
 
 def by_sector(conn) -> list:
+    """Summarise how many domains in each sector have each DMARC policy and can be spoofed."""
     rows = conn.execute(
         "SELECT sector, "
         " COUNT(*) AS domains, "
@@ -363,6 +367,7 @@ def by_sector(conn) -> list:
 
 
 def listing(conn, spoofable=None, sector=None, limit=500) -> list:
+    """Return stored posture rows, optionally only spoofable ones or one sector."""
     query = "SELECT * FROM posture WHERE 1 = 1"
     params = []
     if spoofable:

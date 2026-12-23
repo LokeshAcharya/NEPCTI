@@ -54,6 +54,7 @@ def record(
 
 
 def listing(conn, host=None, action=None, limit: int = 50) -> list:
+    """Return audit entries, newest first, optionally for one host or one action."""
     query = "SELECT * FROM audit WHERE 1 = 1"
     params = []
     if host:

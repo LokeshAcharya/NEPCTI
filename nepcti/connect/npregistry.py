@@ -47,6 +47,7 @@ EXTENSIONS = (".com.np", ".edu.np", ".gov.np", ".net.np", ".org.np",
 
 @register
 class NpRegistryConnector(base.Connector):
+    """Looks up registration details of .np domains from the national registry."""
     id = "npregistry"
     name = "Registration data (.np registry lookup)"
     kind = "registration"
@@ -138,6 +139,7 @@ class NpRegistryConnector(base.Connector):
         return parse_record(page), landed, ""
 
     def health(self) -> base.Health:
+        """Check the source with a known query and report whether it is up, down or needs configuration."""
         started = time.monotonic()
         fields, landed, error = self._lookup(self.CANARY)
         elapsed = int((time.monotonic() - started) * 1000)
@@ -162,6 +164,7 @@ class NpRegistryConnector(base.Connector):
                            latency_ms=elapsed)
 
     def search(self, selector, window=None, budget=None) -> base.Result:
+        """Collect for one selector, returning a Result with the items found or the reason for failure."""
         if not self.accepts(selector.type):
             return base.Result(base.FAILED,
                                detail=f"npregistry does not take {selector.type}")

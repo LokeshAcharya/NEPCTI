@@ -51,6 +51,7 @@ PAGE_SIZE = 100
 
 @register
 class UrlscanConnector(base.Connector):
+    """Searches pages that others have scanned on urlscan.io for a brand keyword."""
     id = "urlscan"
     name = "Scanned pages (urlscan.io search)"
     kind = "scan"
@@ -106,6 +107,7 @@ class UrlscanConnector(base.Connector):
         return results, ""
 
     def health(self) -> base.Health:
+        """Check the source with a known query and report whether it is up, down or needs configuration."""
         started = time.monotonic()
         results, error = self._fetch(f"page.domain:{self.CANARY}")
         elapsed = int((time.monotonic() - started) * 1000)
@@ -137,6 +139,7 @@ class UrlscanConnector(base.Connector):
         return f"page.domain:{selector.value}*{window}"
 
     def search(self, selector, window=None, budget=None) -> base.Result:
+        """Collect for one selector, returning a Result with the items found or the reason for failure."""
         if not self.accepts(selector.type):
             return base.Result(base.FAILED,
                                detail=f"urlscan does not take {selector.type}")

@@ -40,6 +40,7 @@ CONCLUSIVE = (OK, NO_RECORD, NO_DOMAIN)
 
 @dataclass
 class Answer:
+    """The result of one DNS question, with a status that separates no answer from an error."""
     name: str
     rtype: str
     status: str
@@ -59,6 +60,7 @@ class Answer:
 
 
 def available() -> bool:
+    """Return True if dnspython is installed."""
     try:
         import dns.resolver  # noqa: F401
     except ImportError:
@@ -88,9 +90,11 @@ class Resolver:
 
     @property
     def usable(self) -> bool:
+        """Return True if DNS queries can be made."""
         return self._resolver is not None
 
     def query(self, name: str, rtype: str) -> Answer:
+        """Ask one DNS question and return an Answer; names are length-checked first."""
         if not self.usable:
             return Answer(name, rtype, UNAVAILABLE,
                           detail="dnspython is not installed")
@@ -130,9 +134,11 @@ class Resolver:
         return Answer(name, rtype, OK, records=records)
 
     def txt(self, name: str) -> Answer:
+        """Look up the TXT records of a name."""
         return self.query(name, "TXT")
 
     def mx(self, name: str) -> Answer:
+        """Look up the mail servers of a name."""
         return self.query(name, "MX")
 
     def addresses(self, name: str) -> Answer:

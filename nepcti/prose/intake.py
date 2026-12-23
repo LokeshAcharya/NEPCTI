@@ -72,6 +72,7 @@ class _Text(html.parser.HTMLParser):
         self._skip = 0
 
     def handle_starttag(self, tag, attrs):
+        """Skip script and style blocks and keep link targets."""
         if tag in SKIP_TAGS:
             self._skip += 1
             return
@@ -83,18 +84,22 @@ class _Text(html.parser.HTMLParser):
                     self.parts.append(value)
 
     def handle_endtag(self, tag):
+        """Leave a skipped block."""
         if tag in SKIP_TAGS and self._skip:
             self._skip -= 1
 
     def handle_data(self, data):
+        """Keep visible text."""
         if self._skip == 0 and data.strip():
             self.parts.append(data.strip())
 
     def text(self) -> str:
+        """Return the collected text, one part per line."""
         return "\n".join(self.parts)
 
 
 def text_from_html(raw: bytes) -> str:
+    """Return the visible text and link targets of a saved HTML page."""
     parser = _Text()
     try:
         parser.feed(raw.decode("utf-8", errors="replace"))
@@ -288,6 +293,7 @@ def submit(conn, path: str, platform: str, gate, published_at: str = "",
 
 
 def history(conn, limit: int = 50) -> list:
+    """Return the most recent hand-overs, newest first."""
     return [dict(row) for row in conn.execute(
         "SELECT * FROM prose_intake ORDER BY ingested_at DESC LIMIT ?",
         (limit,))]

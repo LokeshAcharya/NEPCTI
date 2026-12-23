@@ -69,6 +69,7 @@ class Blacklist:
         return self._map is not None and self.count > 0
 
     def banned(self, host: str) -> bool:
+        """Return True if the onion host is on the abuse blacklist, by binary search over hashes."""
         if not self.ready:
             return False
         target = digest(host)
@@ -99,6 +100,7 @@ class Blacklist:
                 "entries": self.count}
 
     def close(self) -> None:
+        """Release the memory-mapped list."""
         if self._map:
             self._map.close()
         if self._file:

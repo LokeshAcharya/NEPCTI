@@ -131,6 +131,7 @@ def score(query: set, surface: set) -> float:
 
 
 class Resolver:
+    """Works out which protected institution a collected post is about."""
     @classmethod
     def from_register(cls, conn):
         """Build from the engine's asset register, which is the usual path."""

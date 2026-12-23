@@ -103,6 +103,7 @@ class OwnerIndex:
         return {text[i:i + 2] for i in range(len(text) - 1)}
 
     def nearest(self, owner: str, cap: int = EDIT_CAP) -> int:
+        """Return the smallest edit distance from owner to any indexed official name, or cap + 1 if none is within cap."""
         if not owner or not self.owners:
             return cap + 1
         counts = {}
@@ -147,10 +148,12 @@ class Reference:
             object.__setattr__(self, "index", OwnerIndex(self.owners))
 
     def nearest_owner(self, owner: str, cap: int = EDIT_CAP) -> int:
+        """Return the edit distance from owner to the closest official name, or cap + 1 when there is no index."""
         return self.index.nearest(owner, cap) if self.index else cap + 1
 
     @classmethod
     def from_hosts(cls, hosts, lures=()):
+        """Build a reference from a list of official hostnames and optional lure terms."""
         owners, skeletons, tokens = set(), set(), set()
         for host in hosts:
             analysis = normalize.analyze(host)
@@ -165,6 +168,7 @@ class Reference:
 
     @classmethod
     def from_db(cls, conn):
+        """Build a reference from the official domains, skeletons and lure terms stored in the database."""
         owners, skeletons, tokens = set(), set(), set()
         for row in conn.execute("SELECT domain, suffix, skeleton FROM official_domains"):
             domain, suffix = row["domain"], row["suffix"] or ""
@@ -332,12 +336,14 @@ class Model:
     def prior_shift(self) -> float:
         """Move the intercept from the training base rate to the assumed one."""
         def logit(p):
+            """Return the log-odds of probability p, clipped away from 0 and 1."""
             p = min(max(p, 1e-9), 1 - 1e-9)
             return math.log(p / (1 - p))
 
         return logit(self.base_rate) - logit(self.train_base_rate)
 
     def raw_logit(self, host: str, reference: Reference) -> float:
+        """Return the model's log-odds for host before any prior shift, from the standardised numeric features and n-grams."""
         values = numeric_features(host, reference)
         total = self.intercept
         for name, mean, scale, coef in zip(
@@ -390,6 +396,7 @@ class Model:
         return [name for value, name in parts[:limit] if value > 0]
 
     def to_json(self) -> str:
+        """Serialise the model to the readable JSON format stored on disk."""
         return json.dumps({
             "format": "nepcti-model-1",
             "numeric_names": self.numeric_names,
@@ -406,6 +413,7 @@ class Model:
 
     @classmethod
     def from_json(cls, text: str) -> "Model":
+        """Load a model from its JSON text, refusing anything that is not a NepCTI model file."""
         payload = json.loads(text)
         if payload.get("format") != "nepcti-model-1":
             raise ValueError("not a NepCTI model file")
@@ -424,6 +432,7 @@ class Model:
 
 
 def model_path(cfg) -> Path:
+    """Return where the trained model file lives, next to the database."""
     return Path(cfg.db_path).parent / MODEL_FILE
 
 

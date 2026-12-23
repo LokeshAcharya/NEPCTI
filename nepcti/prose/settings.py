@@ -20,6 +20,7 @@ class SettingError(ValueError):
 
 def number(settings: dict, key: str, default: float, low: float,
            high: float) -> float:
+    """Read a number setting and check it is within bounds."""
     value = settings.get(key, default)
     if value is None:
         raise SettingError(
@@ -44,10 +45,12 @@ def number(settings: dict, key: str, default: float, low: float,
 
 def whole(settings: dict, key: str, default: int, low: int,
           high: int) -> int:
+    """Read a whole-number setting and check it is within bounds."""
     return int(number(settings, key, default, low, high))
 
 
 def text(settings: dict, key: str, default: str = "") -> str:
+    """Read a text setting, falling back to default when it is missing."""
     value = settings.get(key, default)
     if value is None:
         return default

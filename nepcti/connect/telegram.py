@@ -38,6 +38,7 @@ PREVIEW = "https://t.me/s/"
 
 @register
 class TelegramConnector(base.Connector):
+    """Reads the public web preview of Telegram channels and extracts hostnames from posts."""
     id = "telegram"
     name = "Public Telegram channels (web preview)"
     kind = "chat"
@@ -74,6 +75,7 @@ class TelegramConnector(base.Connector):
     CANARY = "telegram"
 
     def configured(self) -> bool:
+        """Return True when always, because the web preview needs no account."""
         return True
 
     def _fetch(self, channel: str):
@@ -97,6 +99,7 @@ class TelegramConnector(base.Connector):
         return raw.decode("utf-8", errors="replace"), ""
 
     def health(self) -> base.Health:
+        """Check the source with a known query and report whether it is up, down or needs configuration."""
         started = time.monotonic()
         page, error = self._fetch(self.channels[0] if self.channels else self.CANARY)
         elapsed = int((time.monotonic() - started) * 1000)
@@ -112,6 +115,7 @@ class TelegramConnector(base.Connector):
                            latency_ms=elapsed)
 
     def search(self, selector, window=None, budget=None) -> base.Result:
+        """Collect for one selector, returning a Result with the items found or the reason for failure."""
         if not self.accepts(selector.type):
             return base.Result(base.FAILED,
                                detail=f"telegram does not take {selector.type}")

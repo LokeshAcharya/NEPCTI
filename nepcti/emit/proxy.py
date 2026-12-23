@@ -30,6 +30,7 @@ def squid_dstdomain(entries, include_alerts: bool = False) -> str:
 
 
 def squid_conf(list_path: str = "/etc/squid/nepcti-blocked.txt") -> str:
+    """Return the Squid lines that make the web proxy use the block list."""
     return "\n".join([
         "# Paste into squid.conf above your other http_access rules.",
         "# Reload with: squid -k reconfigure",
@@ -46,6 +47,7 @@ def squid_conf(list_path: str = "/etc/squid/nepcti-blocked.txt") -> str:
 
 
 def doh_list() -> str:
+    """Return public DNS-over-HTTPS endpoints to block, so lookups stay on the bank resolver."""
     lines = [
         "# Public DNS-over-HTTPS endpoints.",
         "# Blocking these keeps name resolution on the bank's own resolver, so",

@@ -28,6 +28,7 @@ ALERT = "alert"
 
 @dataclass
 class Entry:
+    """One line of output: a host, the action other systems should take and why."""
     host: str
     action: str
     label: str = ""
@@ -40,6 +41,7 @@ class Entry:
     status: str = ""
 
     def rule_hint(self) -> str:
+        """Return the rule that a block or an alert corresponds to."""
         return "R01" if self.action == BLOCK else "R02"
 
 
@@ -48,6 +50,7 @@ class EmitRefused(Exception):
 
 
 def now() -> str:
+    """Return the current local time, to the second, for file headers."""
     return dt.datetime.now().replace(microsecond=0).isoformat()
 
 
@@ -156,10 +159,12 @@ def guard(conn, entries) -> list:
 
 
 def blocks(entries) -> list:
+    """Return only the entries to block."""
     return [entry for entry in entries if entry.action == BLOCK]
 
 
 def alerts(entries) -> list:
+    """Return only the entries to alert on."""
     return [entry for entry in entries if entry.action == ALERT]
 
 

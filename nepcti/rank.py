@@ -15,6 +15,7 @@ from . import model as model_module
 
 
 def rank(conn, cfg, top: int = 15) -> dict:
+    """Score every collected name with the trained model and store the scores; the model never blocks."""
     trained = model_module.load(cfg)
     if trained is None:
         return {"ran": False, "reason": "no trained model; run nepcti train first"}

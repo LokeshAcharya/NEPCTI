@@ -66,6 +66,7 @@ ATTRIBUTION_NOTICE = (
 
 @register
 class LeakSiteConnector(base.Connector):
+    """Searches ransomware leak-site listings through the ransomware.live API."""
     id = "leaksite"
     name = "Ransomware leak sites (ransomware.live)"
     kind = "leak"
@@ -160,6 +161,7 @@ class LeakSiteConnector(base.Connector):
         return body, ""
 
     def health(self) -> base.Health:
+        """Check the source with a known query and report whether it is up, down or needs configuration."""
         if not self.configured():
             return base.Health(
                 base.NEEDS_CREDENTIALS,
@@ -181,6 +183,7 @@ class LeakSiteConnector(base.Connector):
                            latency_ms=elapsed)
 
     def search(self, selector, window=None, budget=None) -> base.Result:
+        """Collect for one selector, returning a Result with the items found or the reason for failure."""
         if not self.accepts(selector.type):
             return base.Result(base.FAILED,
                                detail=f"leaksite does not take {selector.type}")

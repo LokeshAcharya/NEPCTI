@@ -217,6 +217,7 @@ class CirclIndex:
         return ""
 
     def close(self) -> None:
+        """Release the memory-mapped CIRCL index."""
         if self._map:
             self._map.close()
         if self._file:
@@ -242,6 +243,7 @@ def check_ours(conn, index: "CirclIndex") -> dict:
         "SELECT host FROM indicators WHERE kind = 'indicator'")]
 
     def hits(values):
+        """Return the values that appear in the CIRCL feed, with the event that lists them."""
         out = []
         for value in values:
             event = index.seen(value)

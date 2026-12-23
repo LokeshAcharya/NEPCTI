@@ -32,6 +32,7 @@ MAX_URLS = 20_000
 
 @register
 class OpenPhishConnector(base.Connector):
+    """Matches brand keywords against the OpenPhish community feed of known phishing URLs."""
     id = "openphish"
     name = "Known phishing URLs (OpenPhish community feed)"
     kind = "feed"
@@ -79,6 +80,7 @@ class OpenPhishConnector(base.Connector):
         return self._hosts, ""
 
     def health(self) -> base.Health:
+        """Check the source with a known query and report whether it is up, down or needs configuration."""
         started = time.monotonic()
         hosts, error = self.hosts(force=True)
         elapsed = int((time.monotonic() - started) * 1000)
@@ -95,6 +97,7 @@ class OpenPhishConnector(base.Connector):
                            latency_ms=elapsed)
 
     def search(self, selector, window=None, budget=None) -> base.Result:
+        """Collect for one selector, returning a Result with the items found or the reason for failure."""
         if not self.accepts(selector.type):
             return base.Result(
                 base.FAILED, detail=f"openphish does not take {selector.type}")

@@ -70,6 +70,7 @@ TAG_RE = re.compile(r"<[^>]{0,400}>")
 
 
 class Telegram(source.Source):
+    """Public Telegram channels read through their web preview, without an account."""
     name = "telegram"
     canary = "telegram"          # the official channel; posts regularly
     requires = {"network": True}
@@ -151,6 +152,7 @@ class Telegram(source.Source):
         return source.Health(source.UP, "canary returned %d posts" % found)
 
     def check_shape(self, page) -> None:
+        """Raise ShapeError if the page has no post container, which means the preview format changed."""
         if SHAPE_MARK not in page:
             raise source.ShapeError(
                 "no post container in %d bytes: endpoint changed, or a wall"

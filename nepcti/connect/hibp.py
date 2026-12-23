@@ -35,6 +35,7 @@ ENDPOINT = "https://haveibeenpwned.com/api/v3"
 
 @register
 class HibpDomainConnector(base.Connector):
+    """Checks a verified domain for exposed credentials with a paid Have I Been Pwned key."""
     id = "hibp_domain"
     name = "Credential exposure (Have I Been Pwned, domain search)"
     kind = "breach"
@@ -89,6 +90,7 @@ class HibpDomainConnector(base.Connector):
             return None, "the response was not JSON"
 
     def health(self) -> base.Health:
+        """Check the source with a known query and report whether it is up, down or needs configuration."""
         if not self.configured():
             return base.Health(
                 base.NEEDS_CREDENTIALS,
@@ -104,6 +106,7 @@ class HibpDomainConnector(base.Connector):
                            latency_ms=elapsed)
 
     def search(self, selector, window=None, budget=None) -> base.Result:
+        """Collect for one selector, returning a Result with the items found or the reason for failure."""
         if not self.accepts(selector.type):
             return base.Result(base.FAILED,
                                detail=f"hibp_domain does not take {selector.type}")

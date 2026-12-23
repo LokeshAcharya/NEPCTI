@@ -46,6 +46,7 @@ DIGEST_BYTES = 8
 
 
 def digest(value: str) -> bytes:
+    """Return the short hash used to store a domain in a suppression list."""
     return hashlib.blake2b(value.strip().lower().encode("utf-8"),
                            digest_size=DIGEST_BYTES).digest()
 
@@ -54,6 +55,7 @@ def fetch(url: str) -> bytes:
     # Both callers pass a module constant, and nothing in this file takes a
     # URL from outside it. Asserted rather than assumed, so the noqa below
     # stays true if a caller is ever added.
+    """Download one of this module's own sources; any other URL is refused."""
     if url not in (TRANCO, WARNINGLISTS, AHMIA):
         raise ValueError("fetch is only for this module's own sources")
     request = urllib.request.Request(   # noqa: S310
@@ -63,6 +65,7 @@ def fetch(url: str) -> bytes:
 
 
 def build_tranco(out_dir: str) -> dict:
+    """Download the Tranco list of popular domains and store it as sorted hashes."""
     raw = fetch(TRANCO)
     digests = []
     with zipfile.ZipFile(io.BytesIO(raw)) as archive:
@@ -81,6 +84,7 @@ def build_tranco(out_dir: str) -> dict:
 
 
 def build_warninglists(out_dir: str) -> dict:
+    """Download the MISP warning lists and store their values as sorted hashes."""
     raw = fetch(WARNINGLISTS)
     values: set = set()
     lists: dict = {}
@@ -149,6 +153,7 @@ def _read_lists(archive, values: set, lists: dict, out_dir: str) -> dict:
 
 
 def main(argv) -> int:
+    """Build the suppression data files in the given folder."""
     out_dir = argv[1] if len(argv) > 1 else "data/suppression"
     os.makedirs(out_dir, exist_ok=True)
     tranco = build_tranco(out_dir)

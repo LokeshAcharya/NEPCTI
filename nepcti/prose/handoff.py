@@ -117,6 +117,7 @@ def write_queue(conn, out_dir: str, limit: int = 200) -> dict:
 
 
 def write_manifest(conn, out_dir: str, parts: dict) -> dict:
+    """Write manifest.json describing the hand-over files and their counts."""
     os.makedirs(out_dir, exist_ok=True)
     path = os.path.join(out_dir, "manifest.json")
     counts = {
@@ -138,6 +139,7 @@ def write_manifest(conn, out_dir: str, parts: dict) -> dict:
 
 
 def hand_off(conn, out_dir: str) -> dict:
+    """Write the indicators, the review queue and the manifest for the engine to pick up."""
     indicators = write_indicators(conn, out_dir)
     queue = write_queue(conn, out_dir)
     parts = {"indicators": indicators, "queue": queue}

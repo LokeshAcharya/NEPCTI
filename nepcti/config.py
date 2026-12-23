@@ -37,6 +37,7 @@ ENV_PREFIX = "NEPCTI_"
 
 @dataclass
 class Config:
+    """Paths and settings read from config/nepcti.json."""
     root: Path
     research_dir: Path
     db_path: Path
@@ -51,10 +52,12 @@ class Config:
 
 
 def load(path=None) -> Config:
+    """Load the configuration file, resolving relative paths against the tool folder."""
     config_path = Path(path) if path else ROOT / "config" / "nepcti.json"
     raw = json.loads(config_path.read_text(encoding="utf-8"))
 
     def resolve(value):
+        """Turn a configured path into an absolute one."""
         candidate = Path(value).expanduser()
         return candidate if candidate.is_absolute() else (ROOT / candidate).resolve()
 

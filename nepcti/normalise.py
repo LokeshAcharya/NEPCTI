@@ -482,6 +482,7 @@ def sink(conn, run_id: str):
              "rejections": {}}
 
     def handle(observation, query):
+        """Store one collected observation, counting and naming any rejection."""
         try:
             outcome = record(conn, observation, query, run_id)
         except Rejected as reason:
@@ -500,6 +501,7 @@ def sink(conn, run_id: str):
 
 
 def summary(conn) -> dict:
+    """Count collected observations by type and status."""
     rows = conn.execute(
         """SELECT type, status, COUNT(*) AS n FROM collection_observations
            GROUP BY type, status ORDER BY type"""

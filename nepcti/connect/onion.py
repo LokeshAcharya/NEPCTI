@@ -90,10 +90,12 @@ def socks_connect(proxy: tuple, host: str, port: int, timeout: float):
 
 
 def page_text(markup: str) -> str:
+    """Return the visible text of an HTML page, without scripts or styles."""
     return " ".join(html.unescape(TAG.sub(" ", DROP.sub(" ", markup))).split())
 
 
 def normalise_seed(value: str) -> str:
+    """Normalise a seed address to an onion URL, defaulting to http, or return an empty string if it is not an onion address."""
     value = value.strip()
     if "://" not in value:
         value = "http://" + value
@@ -107,6 +109,7 @@ def normalise_seed(value: str) -> str:
 
 @register
 class OnionConnector(base.Connector):
+    """Crawls named onion pages through Tor and extracts text and hostnames. Off unless switched on."""
     id = "onion"
     name = "Onion services (through Tor)"
     kind = "darkweb"
@@ -135,9 +138,11 @@ class OnionConnector(base.Connector):
         self._last: dict = {}
 
     def configured(self) -> bool:
+        """Return True when the operator has switched it on."""
         return self.settings.get("enabled") is True
 
     def health(self) -> base.Health:
+        """Check the source with a known query and report whether it is up, down or needs configuration."""
         if not self.configured():
             return base.Health(
                 base.NEEDS_CREDENTIALS,
@@ -210,6 +215,7 @@ class OnionConnector(base.Connector):
             return None
 
     def search(self, selector, window=None, budget=None) -> base.Result:
+        """Collect for one selector, returning a Result with the items found or the reason for failure."""
         from ..prose import refuse
 
         if not self.accepts(selector.type):

@@ -66,6 +66,7 @@ def fuzz(word: str, limit: int = 24) -> set:
 
 
 def context_vocabulary() -> set:
+    """Return the context words, with their character-swapped forms, that make a post worth keeping."""
     vocab = set()
     for word in CONTEXT:
         vocab |= fuzz(word)

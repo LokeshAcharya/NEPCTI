@@ -30,6 +30,7 @@ NOT_OVERRULED_BY_TRUST = frozenset({"R01", "R15"})
 
 @dataclass
 class Finding:
+    """One rule that fired for a host, with its confidence and the reason shown to the analyst."""
     rule_id: str
     name: str
     confidence: str
@@ -38,6 +39,7 @@ class Finding:
 
 @dataclass
 class Verdict:
+    """The outcome of evaluating one host for one type of machine: the action, the rules that fired and any trust decision."""
     host: str
     asset_class: str
     action: str = "allow"
@@ -50,6 +52,7 @@ class Verdict:
     model_drivers: list = field(default_factory=list)
 
     def rule_ids(self) -> list:
+        """Return the identifiers of the rules that fired, in the order they fired."""
         return [f.rule_id for f in self.findings]
 
 
@@ -231,6 +234,7 @@ class Context:
         return self._hits_for(analysis, self.brand_hits, lambda item: item[0])
 
     def lure_hits_for(self, analysis) -> list:
+        """Return the lure terms found in the analysed host."""
         return self._hits_for(analysis, self.lure_hits, lambda item: item)
 
     @staticmethod
@@ -271,6 +275,14 @@ class Context:
 
 def evaluate(conn, target: str, asset_class: str = policy_module.DEFAULT_ASSET_CLASS,
              context: Context = None, pol: policy_module.Policy = None) -> Verdict:
+    """Run every rule against target and return a Verdict.
+
+    The action comes from the policy for asset_class, so the same finding can
+    lead to a block on a payment workstation and only an alert on a corporate
+    machine. The brand rules ignore the institution's own domains, a name the
+    bank has marked legitimate is allowed with the fired rules kept visible,
+    and an analyst-confirmed indicator still blocks.
+    """
     context = context or Context(conn)
     pol = pol or policy_module.load()
     analysis = normalize.analyze(target)
@@ -280,6 +292,7 @@ def evaluate(conn, target: str, asset_class: str = policy_module.DEFAULT_ASSET_C
     findings = []
 
     def add(rule_id, name, confidence, reason):
+        """Record that a rule fired, with the reason the analyst will read."""
         findings.append(Finding(rule_id, name, confidence, reason))
 
     # R01 / R02: already known.

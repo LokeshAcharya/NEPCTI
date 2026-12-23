@@ -40,11 +40,13 @@ UNKNOWN = "unknown"
 
 
 def now() -> str:
+    """Return the current UTC time, to the second."""
     return dt.datetime.now(dt.timezone.utc).replace(microsecond=0).isoformat()
 
 
 @dataclass
 class Health:
+    """Whether a text source is up, degraded or down, and when that was checked."""
     state: str
     detail: str = ""
     checked_at: str = field(default_factory=now)
@@ -57,6 +59,7 @@ class Health:
     @property
     def usable(self) -> bool:
         # UNKNOWN is usable but its emptiness is not believed. DOWN is not.
+        """Return True unless the source is down."""
         return self.state != DOWN
 
 
@@ -87,11 +90,13 @@ class Item:
     images: tuple = ()
 
     def content_hash(self) -> str:
+        """Return a hash of the item text, used to skip duplicates."""
         return hashlib.sha256(self.text.encode("utf-8")).hexdigest()
 
 
 @dataclass
 class Result:
+    """The outcome of one fetch from a text source: the items and how long it took."""
     outcome: str
     items: tuple = ()
     detail: str = ""
@@ -126,9 +131,11 @@ class Source:
     requires: dict = {}
 
     def health(self) -> Health:
+        """Report whether the source is reachable; subclasses implement this."""
         raise NotImplementedError
 
     def fetch(self, target: str, marker: str = "") -> Result:
+        """Fetch new items for a target since a marker; subclasses implement this."""
         raise NotImplementedError
 
     # Shape checking is a method so a test can exercise it without a
@@ -137,6 +144,7 @@ class Source:
     # list, which mypy flagged as a broken substitution: a caller holding the
     # base contract would have been told to expect nothing.
     def check_shape(self, parsed):
+        """Check that a parsed response has the expected shape; the default accepts it."""
         return parsed
 
 
@@ -164,6 +172,7 @@ class Breaker:
             "SELECT * FROM prose_breaker WHERE source = ?", (source,)).fetchone()
 
     def is_open(self, source: str, at: float | None = None) -> bool:
+        """Return True while a failing source is paused."""
         row = self._row(source)
         if not row or not row["reopen_at"]:
             return False
@@ -190,6 +199,7 @@ class Breaker:
         return opened
 
     def record_success(self, source: str) -> None:
+        """Reset the failure count after a successful fetch."""
         self.conn.execute(
             "INSERT INTO prose_breaker (source, failures, opened_at, reopen_at,"
             " last_reason) VALUES (?, 0, NULL, NULL, NULL)"
@@ -199,5 +209,6 @@ class Breaker:
         self.conn.commit()
 
     def state(self) -> list:
+        """Return the circuit breaker state of every source."""
         return [dict(r) for r in self.conn.execute(
             "SELECT * FROM prose_breaker ORDER BY source")]

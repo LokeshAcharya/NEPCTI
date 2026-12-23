@@ -28,6 +28,7 @@ ATTRIBUTION = "data from ransomlook.io"
 
 @register
 class RansomLookConnector(base.Connector):
+    """Searches recent ransomware leak-site posts listed by RansomLook."""
     id = "ransomlook"
     name = "Ransomware leak sites (RansomLook)"
     kind = "leak"
@@ -72,6 +73,7 @@ class RansomLookConnector(base.Connector):
         return self._recent, ""
 
     def health(self) -> base.Health:
+        """Check the source with a known query and report whether it is up, down or needs configuration."""
         started = time.monotonic()
         posts, error = self.recent(force=True)
         elapsed = int((time.monotonic() - started) * 1000)
@@ -85,6 +87,7 @@ class RansomLookConnector(base.Connector):
                            latency_ms=elapsed)
 
     def search(self, selector, window=None, budget=None) -> base.Result:
+        """Collect for one selector, returning a Result with the items found or the reason for failure."""
         if not self.accepts(selector.type):
             return base.Result(base.FAILED,
                                detail=f"ransomlook does not take {selector.type}")

@@ -61,6 +61,7 @@ def is_valid_hostname(host) -> bool:
 
 
 def require_hostname(host) -> str:
+    """Return host unchanged if it is a canonical hostname, otherwise raise UnsafeValue."""
     if not is_valid_hostname(host):
         raise UnsafeValue(f"not a canonical hostname: {describe(host)}")
     return host
@@ -134,6 +135,7 @@ def escape_cef(value) -> str:
 
 
 def escape_json(value) -> str:
+    """Return a truncated value as a JSON string literal."""
     return json.dumps(truncate_input(value))
 
 

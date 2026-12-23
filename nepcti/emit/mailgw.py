@@ -58,6 +58,7 @@ def rspamd_multimap(entries, include_alerts: bool = False) -> str:
 
 
 def rspamd_conf(map_path: str = "/etc/rspamd/local.d/nepcti-senders.map") -> str:
+    """Return the rspamd configuration that makes the mail gateway use the sender list."""
     return "\n".join([
         "# /etc/rspamd/local.d/multimap.conf",
         "# Reload with: systemctl reload rspamd",

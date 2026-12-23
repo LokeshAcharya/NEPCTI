@@ -251,16 +251,19 @@ def migrate(conn: sqlite3.Connection) -> dict:
 
 
 def schema_version(conn: sqlite3.Connection) -> int:
+    """Return the version of the text-intake tables."""
     row = conn.execute(
         "SELECT value FROM meta WHERE key = 'prose_schema_version'").fetchone()
     return int(row[0]) if row else 0
 
 
 def journal_mode(conn: sqlite3.Connection) -> str:
+    """Return the SQLite journal mode in use."""
     return conn.execute("PRAGMA journal_mode").fetchone()[0]
 
 
 def counts(conn: sqlite3.Connection) -> dict:
+    """Return the number of rows in each text-intake table."""
     out = {}
     for table in TABLES:
         # The name is interpolated because SQLite takes no parameter for an
@@ -309,6 +312,7 @@ def replay_put(conn, source_name: str, target: str, raw: bytes,
 
 
 def replay_get(conn, digest_prefix: str) -> bytes | None:
+    """Return a stored raw response by its digest, or None."""
     row = conn.execute("SELECT path FROM prose_replay WHERE id = ?",
                        (digest_prefix[:32],)).fetchone()
     if not row:
@@ -323,6 +327,7 @@ def replay_get(conn, digest_prefix: str) -> bytes | None:
 def record_fetch(conn, source_name: str, target: str, outcome: str,
                  detail: str = "", items_seen: int = 0, items_new: int = 0,
                  ms: int = 0) -> None:
+    """Record the outcome of one fetch."""
     conn.execute(
         "INSERT INTO prose_fetches (source, target, outcome, detail, items_seen,"
         " items_new, ms, at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
@@ -330,6 +335,7 @@ def record_fetch(conn, source_name: str, target: str, outcome: str,
          ms, _now()))
     conn.commit()
 def checkpoint_get(conn, source_name: str, target: str) -> str:
+    """Return where the last fetch for a source and target stopped."""
     row = conn.execute(
         "SELECT marker FROM prose_checkpoints WHERE source = ? AND target = ?",
         (source_name, target)).fetchone()
@@ -337,6 +343,7 @@ def checkpoint_get(conn, source_name: str, target: str) -> str:
 
 
 def checkpoint_set(conn, source_name: str, target: str, marker: str) -> None:
+    """Record where the last fetch for a source and target stopped."""
     conn.execute(
         "INSERT INTO prose_checkpoints (source, target, marker, at)"
         " VALUES (?, ?, ?, ?) ON CONFLICT(source, target) DO UPDATE SET"

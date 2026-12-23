@@ -99,6 +99,7 @@ def _parse(value):
 
 
 def init_schema(conn) -> None:
+    """Create the user and session tables if they do not exist."""
     conn.executescript(SCHEMA)
     conn.commit()
 
@@ -124,6 +125,7 @@ def signing_key(data_dir) -> bytes:
 
 
 def hash_password(password: str) -> str:
+    """Hash a password with scrypt and a random salt, in a self-describing string."""
     salt = secrets.token_bytes(SALT_BYTES)
     derived = hashlib.scrypt(
         password.encode("utf-8"), salt=salt,
@@ -134,6 +136,7 @@ def hash_password(password: str) -> str:
 
 
 def verify_password(password: str, stored: str) -> bool:
+    """Check a password against a stored scrypt hash in constant time."""
     try:
         algorithm, n, r, p, salt_hex, want_hex = stored.split("$")
         if algorithm != "scrypt":
@@ -162,6 +165,7 @@ def password_problem(password: str):
 
 
 def set_password(conn, username: str, password: str) -> None:
+    """Set a user's password after checking its strength, and end that user's existing sessions."""
     problem = password_problem(password)
     if problem:
         raise ValueError(problem)
@@ -180,6 +184,7 @@ def set_password(conn, username: str, password: str) -> None:
 
 
 def has_user(conn) -> bool:
+    """Return True if at least one console account exists."""
     return conn.execute("SELECT COUNT(*) AS n FROM web_users").fetchone()["n"] > 0
 
 
@@ -196,6 +201,7 @@ def address_is_throttled(address: str) -> bool:
 
 
 def note_attempt(address: str) -> None:
+    """Record a sign-in attempt from an address, for the per-address rate limit."""
     _attempts_by_address[address].append(time.monotonic())
 
 
@@ -278,6 +284,7 @@ def start_session(conn, username: str, address: str) -> str:
 
 
 def end_session(conn, address: str) -> None:
+    """Sign the current user out, revoke the session and record it in the audit log."""
     sid = session.get("sid")
     username = session.get("user") or "unknown"
     if sid:
@@ -316,8 +323,10 @@ def current_user(conn):
 
 
 def login_required(view):
+    """Decorator that sends anyone not signed in to the login page."""
     @functools.wraps(view)
     def wrapped(*args, **kwargs):
+        """Run the view only for a signed-in user."""
         if not getattr(g, "user", None):
             return redirect(url_for("login", next=request.path))
         return view(*args, **kwargs)
@@ -327,6 +336,7 @@ def login_required(view):
 # --- A08: CSRF --------------------------------------------------------------
 
 def csrf_token() -> str:
+    """Return the session's anti-forgery token, creating it if needed."""
     token = session.get("csrf")
     if not token:
         token = secrets.token_urlsafe(32)
@@ -335,6 +345,7 @@ def csrf_token() -> str:
 
 
 def csrf_ok() -> bool:
+    """Return True if the posted form carries the session's anti-forgery token."""
     sent = request.form.get("csrf_token", "")
     held = session.get("csrf", "")
     return bool(held) and hmac.compare_digest(str(sent), str(held))
@@ -358,6 +369,7 @@ def from_another_site() -> bool:
 # --- A05: the Host header, against DNS rebinding ----------------------------
 
 def host_is_allowed(allowed) -> bool:
+    """Return True if the request's Host header names an allowed host, which blocks DNS rebinding."""
     try:
         name = urlsplit("//" + request.host).hostname
     except ValueError:
@@ -393,6 +405,7 @@ HEADERS = {
 
 
 def apply_headers(response):
+    """Add the security headers to every response, and HSTS when the request came over TLS."""
     for header, value in HEADERS.items():
         response.headers.setdefault(header, value)
     if request.is_secure:
@@ -403,6 +416,7 @@ def apply_headers(response):
 
 
 def configure(app, data_dir, behind_tls: bool = False) -> None:
+    """Set the signing key and cookie settings: HTTP-only, SameSite Strict, Secure behind TLS."""
     app.config.update(
         SECRET_KEY=signing_key(data_dir),
         SESSION_COOKIE_NAME="nepcti_session",

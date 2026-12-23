@@ -40,6 +40,7 @@ DIGEST_BYTES = 8
 
 
 def digest(value: str) -> bytes:
+    """Return the short hash used to look a domain up in a suppression list."""
     return hashlib.blake2b(value.strip().lower().encode("utf-8"),
                            digest_size=DIGEST_BYTES).digest()
 
@@ -81,6 +82,7 @@ class DigestSet:
         return False
 
     def close(self) -> None:
+        """Release the memory-mapped list."""
         if self._map:
             self._map.close()
         if self._file:
@@ -118,6 +120,7 @@ class Suppressor:
     @classmethod
     def from_assets(cls, assets_path: str,
                     data_dir: str = "data/suppression") -> "Suppressor":
+        """Build a suppressor that never drops the protected institutions' own domains."""
         with io.open(assets_path, encoding="utf-8") as handle:
             data = json.load(handle)
         protected = {d for asset in data["assets"]
@@ -144,6 +147,7 @@ class Suppressor:
 
     @property
     def ready(self) -> bool:
+        """Return True once the popular-domain list is loaded."""
         return bool(self.tranco.count)
 
     def is_our_own(self, host: str) -> bool:
@@ -267,6 +271,7 @@ class Suppressor:
         return {"host": raw, "suppressed": False, "reason": "an address"}
 
     def filter_hosts(self, hosts) -> dict:
+        """Split hosts into those kept and those dropped as popular or harmless, with reasons."""
         kept: list = []
         dropped: list = []
         for host in hosts:
@@ -275,5 +280,6 @@ class Suppressor:
         return {"kept": kept, "dropped": dropped}
 
     def close(self) -> None:
+        """Release both suppression lists."""
         self.tranco.close()
         self.warn.close()

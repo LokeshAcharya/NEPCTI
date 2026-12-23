@@ -60,6 +60,7 @@ def results(page: str) -> list:
 
 @register
 class OnionSearchConnector(base.Connector):
+    """Searches the OnionLand onion search engine for pages naming a brand."""
     id = "onionsearch"
     name = "Onion search engine (OnionLand)"
     kind = "darkweb"
@@ -95,6 +96,7 @@ class OnionSearchConnector(base.Connector):
             return None, str(exc)[:120]
 
     def health(self) -> base.Health:
+        """Check the source with a known query and report whether it is up, down or needs configuration."""
         started = time.monotonic()
         page, error = self._search(self.CANARY)
         elapsed = int((time.monotonic() - started) * 1000)
@@ -114,6 +116,7 @@ class OnionSearchConnector(base.Connector):
             return None
 
     def search(self, selector, window=None, budget=None) -> base.Result:
+        """Collect for one selector, returning a Result with the items found or the reason for failure."""
         if not self.accepts(selector.type):
             return base.Result(base.FAILED,
                                detail=f"onionsearch does not take {selector.type}")

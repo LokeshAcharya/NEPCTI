@@ -51,6 +51,7 @@ SECTOR_KEYS = ("sector", "activity", "industry")
 
 
 def first(record: dict, keys) -> str:
+    """Return the first non-empty text value among the given keys."""
     for key in keys:
         value = record.get(key)
         if isinstance(value, str) and value.strip():
@@ -59,6 +60,7 @@ def first(record: dict, keys) -> str:
 
 
 class LeakSite(source.Source):
+    """Ransomware leak-site listings from ransomware.live, filtered to Nepal."""
     name = "leaksite"
     # A country with listings, so an empty answer for Nepal can be told apart
     # from a broken key.
@@ -114,6 +116,7 @@ class LeakSite(source.Source):
     # --- contract ----------------------------------------------------------
 
     def health(self) -> source.Health:
+        """Check the key and the service with a country known to have listings."""
         if not self.token:
             return source.Health(
                 source.UNKNOWN,

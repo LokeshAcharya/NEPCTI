@@ -42,4 +42,5 @@ NAMES = frozenset(CAPABILITIES)
 
 
 def describe(name: str) -> str:
+    """Return the plain-language description of a capability, or an empty string."""
     return CAPABILITIES.get(name, "")

@@ -49,6 +49,7 @@ CREATE TABLE IF NOT EXISTS api_tokens (
 
 
 def init_schema(conn) -> None:
+    """Create the API token table if it does not exist."""
     conn.executescript(SCHEMA)
     conn.commit()
 
@@ -86,6 +87,7 @@ def create_token(conn, name: str, actor: str = "cli") -> str:
 
 
 def revoke_token(conn, name: str) -> int:
+    """Revoke every live token with this name; returns how many were revoked."""
     init_schema(conn)
     cursor = conn.execute(
         "UPDATE api_tokens SET revoked = 1 WHERE name = ? AND revoked = 0", (name,)
@@ -95,6 +97,7 @@ def revoke_token(conn, name: str) -> int:
 
 
 def listing(conn) -> list:
+    """Return the tokens with their usage, never the secret values."""
     init_schema(conn)
     return [dict(row) for row in conn.execute(
         "SELECT id, name, created_at, created_by, last_used, calls, revoked "
@@ -161,10 +164,12 @@ def _verdict_json(verdict) -> dict:
 
 
 def build(connect) -> Blueprint:
+    """Build the read-only JSON API that a SIEM can query with a bearer token."""
     api = Blueprint("api", __name__, url_prefix="/api")
 
     @api.before_request
     def authenticate():
+        """Accept only a valid bearer token, and apply the per-token rate limit."""
         init_schema(g.conn)
         # A browser session is deliberately not accepted here.
         row, problem = _authenticate(g.conn)
@@ -182,6 +187,7 @@ def build(connect) -> Blueprint:
 
     @api.after_request
     def headers(response):
+        """Stop caching and content sniffing, and send no cross-origin permission."""
         response.headers["Cache-Control"] = "no-store"
         response.headers["X-Content-Type-Options"] = "nosniff"
         # No Access-Control-Allow-Origin, on purpose: a browser on another
@@ -191,10 +197,12 @@ def build(connect) -> Blueprint:
 
     @api.get("/health")
     def health():
+        """Confirm the API is up and which token was used."""
         return jsonify({"status": "ok", "token": g.token})
 
     @api.post("/verdict")
     def verdict():
+        """Return the verdict for one host on a given type of machine."""
         payload = request.get_json(silent=True) or {}
         host = safety.truncate_input(payload.get("host", "")).strip()
         asset = payload.get("asset_class") or policy_module.DEFAULT_ASSET_CLASS
@@ -210,6 +218,7 @@ def build(connect) -> Blueprint:
 
     @api.post("/verdicts")
     def verdicts():
+        """Return verdicts for a list of hosts, up to a fixed limit."""
         payload = request.get_json(silent=True) or {}
         hosts = payload.get("hosts")
         asset = payload.get("asset_class") or policy_module.DEFAULT_ASSET_CLASS
@@ -232,6 +241,7 @@ def build(connect) -> Blueprint:
 
     @api.get("/indicators")
     def indicators():
+        """Return the current indicators, or only confirmed blocks when asked."""
         from .. import emit
 
         confirmed_only = request.args.get("confirmed") == "1"
@@ -257,6 +267,7 @@ def build(connect) -> Blueprint:
 
     @api.get("/posture")
     def posture_summary():
+        """Return the mail posture summary by sector."""
         from .. import posture as posture_module
 
         posture_module.init_schema(g.conn)
@@ -264,10 +275,12 @@ def build(connect) -> Blueprint:
 
     @api.errorhandler(404)
     def missing(_error):
+        """Answer unknown endpoints with JSON, not an HTML page."""
         return jsonify({"error": "No such endpoint."}), 404
 
     @api.errorhandler(500)
     def failed(_error):
+        """Answer server errors with a short JSON message that reveals nothing internal."""
         return jsonify({"error": "Something went wrong."}), 500
 
     return api

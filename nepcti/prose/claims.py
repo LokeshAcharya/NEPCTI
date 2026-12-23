@@ -89,6 +89,7 @@ ESTIMATIVE = {
 
 
 def now() -> str:
+    """Return the current UTC time, to the second."""
     return dt.datetime.now(dt.timezone.utc).replace(microsecond=0).isoformat()
 
 

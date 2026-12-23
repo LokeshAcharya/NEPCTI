@@ -37,6 +37,7 @@ KNOWN_MALICIOUS = ("google-play-store",)
 
 @register
 class AppStoreConnector(base.Connector):
+    """Searches Google Play for apps that use a protected brand name."""
     id = "appstore"
     name = "Application stores (Google Play)"
     kind = "app"
@@ -76,9 +77,11 @@ class AppStoreConnector(base.Connector):
         return self._scraper
 
     def configured(self) -> bool:
+        """Return True when a working Google Play scraper library is installed."""
         return self._load() is not None
 
     def health(self) -> base.Health:
+        """Check the source with a known query and report whether it is up, down or needs configuration."""
         if not self.configured():
             return base.Health(base.NEEDS_CREDENTIALS, self._import_error)
         started = time.monotonic()
@@ -100,6 +103,7 @@ class AppStoreConnector(base.Connector):
                            latency_ms=elapsed)
 
     def search(self, selector, window=None, budget=None) -> base.Result:
+        """Collect for one selector, returning a Result with the items found or the reason for failure."""
         if not self.accepts(selector.type):
             return base.Result(base.FAILED,
                                detail=f"appstore does not take {selector.type}")

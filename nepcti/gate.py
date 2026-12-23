@@ -144,6 +144,7 @@ def resolve_pending(
 
 
 def summary(conn) -> dict:
+    """Count generated names and how many of them really exist."""
     row = conn.execute(
         "SELECT COUNT(DISTINCT host) AS total, "
         "COUNT(DISTINCT CASE WHEN exists_dns = 1 THEN host END) AS exists_yes, "
@@ -155,6 +156,7 @@ def summary(conn) -> dict:
 
 
 def by_algorithm(conn, limit: int = 20) -> list:
+    """Count, for each generation method, how many names it produced and how many exist."""
     rows = conn.execute(
         "SELECT algorithm, COUNT(*) AS generated, "
         "SUM(CASE WHEN exists_dns = 1 THEN 1 ELSE 0 END) AS confirmed "

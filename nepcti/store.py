@@ -374,6 +374,7 @@ COUNTED_TABLES = [
 
 
 def connect(path) -> sqlite3.Connection:
+    """Open the SQLite database with the settings NepCTI relies on, creating its folder if needed."""
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     existed = path.exists()
@@ -700,6 +701,7 @@ def _migrate(conn) -> None:
 
 
 def init_db(path) -> sqlite3.Connection:
+    """Open the database and create or migrate every table."""
     conn = connect(path)
     conn.executescript(SCHEMA)
     _migrate(conn)
@@ -708,6 +710,7 @@ def init_db(path) -> sqlite3.Connection:
 
 
 def table_counts(conn) -> dict:
+    """Return the number of rows in each counted table, for the overview page."""
     counts = {}
     for table in COUNTED_TABLES:
         # Table names are interpolated, so they may only ever come from the
@@ -732,6 +735,7 @@ def table_counts(conn) -> dict:
 
 
 def set_meta(conn, key, value) -> None:
+    """Store a key and value in the meta table, replacing any old value."""
     conn.execute(
         "INSERT INTO meta (key, value) VALUES (?, ?) "
         "ON CONFLICT(key) DO UPDATE SET value = excluded.value",
@@ -740,5 +744,6 @@ def set_meta(conn, key, value) -> None:
 
 
 def get_meta(conn, key, default=None):
+    """Return a value from the meta table, or default if it is not set."""
     row = conn.execute("SELECT value FROM meta WHERE key = ?", (key,)).fetchone()
     return row["value"] if row else default

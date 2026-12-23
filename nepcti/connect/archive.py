@@ -44,6 +44,7 @@ MAX_ROWS = 20_000
 
 @register
 class ArchiveConnector(base.Connector):
+    """Replays the 2026 research collection run, so the evaluation data can be re-examined offline."""
     id = "archive"
     name = "The 2026 research collection run (replay)"
     kind = "archive"
@@ -74,6 +75,7 @@ class ArchiveConnector(base.Connector):
         return self.root / "automated_arm_out" / name
 
     def configured(self) -> bool:
+        """Return True when the research candidates file is present."""
         return self._path("candidates_enriched.csv").is_file()
 
     def rows(self):
@@ -161,6 +163,7 @@ class ArchiveConnector(base.Connector):
         return tally
 
     def health(self) -> base.Health:
+        """Check the source with a known query and report whether it is up, down or needs configuration."""
         started = time.monotonic()
         rows, error = self.rows()
         elapsed = int((time.monotonic() - started) * 1000)
@@ -185,6 +188,7 @@ class ArchiveConnector(base.Connector):
             latency_ms=elapsed)
 
     def search(self, selector, window=None, budget=None) -> base.Result:
+        """Collect for one selector, returning a Result with the items found or the reason for failure."""
         if not self.accepts(selector.type):
             return base.Result(base.FAILED,
                                detail=f"archive does not take {selector.type}")

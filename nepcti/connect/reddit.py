@@ -15,6 +15,7 @@ from .registry import register
 
 @register
 class RedditConnector(base.Connector):
+    """Reads public subreddit posts and extracts hostnames from them."""
     id = "reddit"
     name = "Reddit (public subreddits)"
     kind = "chat"
@@ -33,12 +34,14 @@ class RedditConnector(base.Connector):
         self._archive = reddit_source.ArcticShift(self.settings)
 
     def health(self) -> base.Health:
+        """Check the source with a known query and report whether it is up, down or needs configuration."""
         state = self._archive.health()
         if state.state == prose_source.UP:
             return base.Health(base.UP, state.detail)
         return base.Health(base.DOWN, state.detail)
 
     def search(self, selector, window=None, budget=None) -> base.Result:
+        """Collect for one selector, returning a Result with the items found or the reason for failure."""
         if not self.accepts(selector.type):
             return base.Result(base.FAILED,
                                detail=f"reddit does not take {selector.type}")

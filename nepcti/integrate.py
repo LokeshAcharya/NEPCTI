@@ -35,11 +35,13 @@ TEST_TIMEOUT = 3.0
 
 
 def init_schema(conn) -> None:
+    """Create the settings table if it does not exist."""
     conn.executescript(SETTINGS_SCHEMA)
     conn.commit()
 
 
 def get(conn, key, default=None):
+    """Return a stored integration setting, or default."""
     init_schema(conn)
     row = conn.execute("SELECT value FROM settings WHERE key = ?", (key,)).fetchone()
     if not row or row["value"] is None:
@@ -51,6 +53,7 @@ def get(conn, key, default=None):
 
 
 def put(conn, key, value, actor="unknown") -> None:
+    """Store an integration setting and record who changed it."""
     init_schema(conn)
     conn.execute(
         "INSERT INTO settings (key, value, updated_at, updated_by) "

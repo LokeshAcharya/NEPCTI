@@ -23,6 +23,7 @@ def _s(value) -> str:
 
 
 def cmd_init(args) -> int:
+    """nepcti init: create the database and record where the research files are."""
     cfg = config_module.load(args.config)
     conn = store.init_db(cfg.db_path)
     store.set_meta(conn, "created_at", dt.datetime.now().replace(microsecond=0).isoformat())
@@ -39,6 +40,7 @@ def cmd_init(args) -> int:
 
 
 def cmd_ingest(args) -> int:
+    """nepcti ingest: load the research data (targets, lure terms, MISP events, candidates and labels)."""
     cfg = config_module.load(args.config)
     conn = store.init_db(cfg.db_path)
     started = dt.datetime.now().replace(microsecond=0).isoformat()
@@ -67,6 +69,7 @@ def cmd_ingest(args) -> int:
 
 
 def cmd_stats(args) -> int:
+    """nepcti stats: show how many rows each table holds and compare them with the expected counts."""
     cfg = config_module.load(args.config)
     conn = store.connect(cfg.db_path)
     counts = store.table_counts(conn)
@@ -128,6 +131,7 @@ def _known(conn, analysis) -> list:
 
 
 def cmd_check(args) -> int:
+    """nepcti check: analyse one hostname or URL and print what normalisation found."""
     cfg = config_module.load(args.config)
     limits = cfg.limits
     analysis = normalize.analyze(
@@ -200,6 +204,7 @@ def cmd_check(args) -> int:
 
 
 def cmd_variants(args) -> int:
+    """nepcti variants: generate lookalike names for the protected brands."""
     cfg = config_module.load(args.config)
     conn = store.connect(cfg.db_path)
     if args.reset:
@@ -217,6 +222,7 @@ def cmd_variants(args) -> int:
 
 
 def cmd_gate(args) -> int:
+    """nepcti gate: find which generated lookalike names really exist, first from collected data."""
     cfg = config_module.load(args.config)
     conn = store.connect(cfg.db_path)
     local = gate.promote_from_local_evidence(conn)
@@ -258,6 +264,7 @@ ACTION_LABEL = {
 
 
 def cmd_verdict(args) -> int:
+    """nepcti verdict: decide what to do about a name on a given type of machine."""
     cfg = config_module.load(args.config)
     conn = store.connect(cfg.db_path)
     pol = policy_module.load()
@@ -301,6 +308,7 @@ def cmd_verdict(args) -> int:
 
 
 def cmd_asset(args) -> int:
+    """nepcti asset: declare, list or retire what this institution protects."""
     cfg = config_module.load(args.config)
     conn = store.init_db(cfg.db_path)
     try:
@@ -378,6 +386,7 @@ def cmd_asset(args) -> int:
 
 
 def cmd_requirement(args) -> int:
+    """nepcti requirement: load, audit, list or switch the questions the institution needs answered."""
     cfg = config_module.load(args.config)
     conn = store.init_db(cfg.db_path)
     try:
@@ -443,6 +452,7 @@ def cmd_requirement(args) -> int:
 
 
 def cmd_source(args) -> int:
+    """nepcti source: list the collectors and whether each one is configured."""
     from . import connect
 
     # This used to be an empty dict, so every source reported "needs
@@ -493,6 +503,7 @@ def cmd_source(args) -> int:
 
 
 def cmd_feedback(args) -> int:
+    """nepcti feedback: report whether the work helped, the sixth step of the intelligence cycle."""
     from . import feedback as feedback_module
 
     cfg = config_module.load(args.config)
@@ -520,6 +531,7 @@ def cmd_feedback(args) -> int:
 
 
 def cmd_report(args) -> int:
+    """nepcti report: write a plain-language management report for whoever decides."""
     from . import report as report_module
 
     cfg = config_module.load(args.config)
@@ -538,6 +550,7 @@ def cmd_report(args) -> int:
 
 
 def cmd_advisory(args) -> int:
+    """nepcti advisory: write customer-facing warning text for one confirmed finding."""
     from . import report as report_module
 
     cfg = config_module.load(args.config)
@@ -552,6 +565,7 @@ def cmd_advisory(args) -> int:
 
 
 def cmd_text(args) -> int:
+    """nepcti text: extract indicators from free text in a file or from standard input."""
     from . import assets as assets_module
     from . import text as text_module
 
@@ -589,6 +603,7 @@ def cmd_text(args) -> int:
 
 
 def cmd_news(args) -> int:
+    """nepcti news: show what changed since the last run."""
     from . import news as news_module
 
     cfg = config_module.load(args.config)
@@ -632,6 +647,7 @@ def cmd_news(args) -> int:
 
 
 def cmd_schedule(args) -> int:
+    """nepcti schedule: show which requirements are due and how to run them from cron."""
     from . import plan as plan_module
     from . import requirements as req_module
 
@@ -667,6 +683,7 @@ def cmd_schedule(args) -> int:
 
 
 def cmd_registration(args) -> int:
+    """nepcti registration: look up registration dates by RDAP or the .np registry."""
     from . import enrich as enrich_module
     from . import registration as reg_module
 
@@ -703,6 +720,7 @@ def cmd_registration(args) -> int:
 
 
 def cmd_enrich(args) -> int:
+    """nepcti enrich: add DNS facts and a triage class to collected names, then rank them with the model."""
     from . import enrich as enrich_module
 
     cfg = config_module.load(args.config)
@@ -752,6 +770,7 @@ def _print_rank(conn, cfg, top: int = 15) -> None:
 
 
 def cmd_rank(args) -> int:
+    """nepcti rank: score every collected name with the model, the last analysis step."""
     cfg = config_module.load(args.config)
     conn = store.init_db(cfg.db_path)
     _print_rank(conn, cfg, top=args.top)
@@ -759,6 +778,7 @@ def cmd_rank(args) -> int:
 
 
 def cmd_queue(args) -> int:
+    """nepcti queue: list what needs a decision, most serious first."""
     from . import enrich as enrich_module
 
     cfg = config_module.load(args.config)
@@ -778,6 +798,7 @@ def cmd_queue(args) -> int:
 
 
 def cmd_campaigns(args) -> int:
+    """nepcti campaigns: group names by the address, name server or mail server they share."""
     from . import enrich as enrich_module
 
     cfg = config_module.load(args.config)
@@ -798,6 +819,7 @@ def cmd_campaigns(args) -> int:
 
 
 def cmd_run(args) -> int:
+    """nepcti run: collect for the requirements that are due, or for all of them."""
     from . import plan as plan_module
 
     cfg = config_module.load(args.config)
@@ -841,6 +863,7 @@ def cmd_run(args) -> int:
 
 
 def cmd_trust(args) -> int:
+    """nepcti trust: list, add or remove trusted names."""
     cfg = config_module.load(args.config)
     conn = store.connect(cfg.db_path)
     if args.add:
@@ -875,6 +898,7 @@ def cmd_trust(args) -> int:
 
 
 def cmd_confirm(args) -> int:
+    """nepcti confirm: record an analyst's confirmation of a name, with a label, confidence and reason."""
     cfg = config_module.load(args.config)
     conn = store.connect(cfg.db_path)
     result = review.confirm(
@@ -906,6 +930,7 @@ def cmd_confirm(args) -> int:
 
 
 def cmd_reject(args) -> int:
+    """nepcti reject: record that a flagged name is harmless, optionally trusting it from now on."""
     cfg = config_module.load(args.config)
     conn = store.connect(cfg.db_path)
     result = review.reject(
@@ -922,6 +947,7 @@ def cmd_reject(args) -> int:
 
 
 def cmd_review(args) -> int:
+    """nepcti review: show what is waiting for a decision."""
     cfg = config_module.load(args.config)
     conn = store.connect(cfg.db_path)
     items = review.queue(conn, asset_class=args.asset, limit=args.limit)
@@ -937,6 +963,7 @@ def cmd_review(args) -> int:
 
 
 def cmd_age(args) -> int:
+    """nepcti age: age indicators that are past their time to live."""
     cfg = config_module.load(args.config)
     conn = store.connect(cfg.db_path)
     result = decay.apply_ageing(conn, actor=args.actor, table=cfg.indicator_ttl_days)
@@ -955,6 +982,7 @@ def cmd_age(args) -> int:
 
 
 def cmd_audit(args) -> int:
+    """nepcti audit: read the append-only audit log, or only the overrides."""
     cfg = config_module.load(args.config)
     conn = store.connect(cfg.db_path)
     rows = (
@@ -976,6 +1004,7 @@ def cmd_audit(args) -> int:
 
 
 def cmd_learn(args) -> int:
+    """nepcti learn: read resolver logs to discover which names a network actually reaches."""
     from . import observe
 
     cfg = config_module.load(args.config)
@@ -1019,6 +1048,7 @@ def cmd_learn(args) -> int:
 
 
 def cmd_promote(args) -> int:
+    """nepcti permit: put an observed name on the permitted list for one type of machine."""
     from . import observe
 
     cfg = config_module.load(args.config)
@@ -1038,6 +1068,7 @@ def cmd_promote(args) -> int:
 
 
 def cmd_shadow(args) -> int:
+    """nepcti shadow: show what enforcement would have done to observed traffic, without doing it."""
     from . import observe
 
     cfg = config_module.load(args.config)
@@ -1086,6 +1117,7 @@ def cmd_shadow(args) -> int:
 
 
 def cmd_train(args) -> int:
+    """nepcti train: train the model on public hostname data and save it as readable JSON."""
     from . import model as model_module
 
     cfg = config_module.load(args.config)
@@ -1159,6 +1191,7 @@ def cmd_train(args) -> int:
 
 
 def cmd_model(args) -> int:
+    """nepcti model: show the trained model and score names with it."""
     from . import model as model_module
 
     cfg = config_module.load(args.config)
@@ -1269,6 +1302,7 @@ def cmd_reputation(args) -> int:
 
 
 def cmd_token(args) -> int:
+    """nepcti token: create, list or revoke read-only API tokens."""
     from .web import api as web_api
 
     cfg = config_module.load(args.config)
@@ -1305,6 +1339,7 @@ def cmd_token(args) -> int:
 
 
 def cmd_emit(args) -> int:
+    """nepcti emit: write the output files for other systems, such as block lists and MISP events."""
     from . import emit
 
     cfg = config_module.load(args.config)
@@ -1339,6 +1374,7 @@ def cmd_emit(args) -> int:
 
 
 def cmd_posture(args) -> int:
+    """nepcti posture: check SPF, DKIM and DMARC for every official domain."""
     from . import dnsq, posture
 
     cfg = config_module.load(args.config)
@@ -1363,6 +1399,7 @@ def cmd_posture(args) -> int:
         print(f"  resolver      {args.resolver}")
 
     def progress(index, total, row):
+        """Print one line per domain as the posture check runs."""
         mark = {"yes": "SPOOFABLE", "partly": "partly", "no": "protected",
                 "unknown": "unknown"}[row["spoofable"]]
         print(f"  [{index:>3}/{total}] {row['domain']:34} {mark}")
@@ -1773,6 +1810,7 @@ def cmd_watch(args) -> int:
 
 
 def cmd_passwd(args) -> int:
+    """nepcti passwd: set or change a console password, which also ends that user's sessions."""
     import getpass
 
     from .web import security as web_security
@@ -1795,6 +1833,7 @@ def cmd_passwd(args) -> int:
 
 
 def cmd_serve(args) -> int:
+    """nepcti serve: run the analyst console, refusing non-local addresses unless TLS is in front."""
     from .web import create_app
     from .web import security as web_security
 
@@ -1830,6 +1869,7 @@ def main(argv=None) -> int:
     # Windows consoles default to a legacy code page that cannot print a
     # Cyrillic or zero-width character, which is exactly what a lookalike
     # contains. Printing must never be what makes a check crash.
+    """Parse the command line and run the chosen subcommand; returns the exit code."""
     for stream in (sys.stdout, sys.stderr):
         try:
             stream.reconfigure(encoding="utf-8", errors="replace")

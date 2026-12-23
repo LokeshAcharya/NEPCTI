@@ -47,6 +47,7 @@ def _shared_infrastructure(conn, limit=8):
 
 
 def normalise_summary(conn):
+    """Template filter: summary of names marked as the institution's own."""
     from .. import normalise
 
     return normalise.summary(conn)
@@ -75,6 +76,7 @@ FOLDERS = {
 
 
 def source_label(source_id, fallback=None):
+    """Template filter: the readable name of a collection source."""
     return SOURCE_LABELS.get(source_id, fallback or source_id)
 
 
@@ -85,6 +87,7 @@ def short_reason(text):
 
 
 def files_by_folder(files):
+    """Template filter: group output files by their top-level folder."""
     groups = {}
     for item in files or []:
         name = item.get("file", "")
@@ -102,6 +105,12 @@ def files_by_folder(files):
 
 def create_app(config_path=None, behind_tls: bool = False,
                allowed_hosts=()) -> Flask:
+    """Build the analyst console as a Flask application.
+
+    Only the hosts in allowed_hosts are answered, every form is protected
+    against cross-site forgery, and every page except the login page needs a
+    signed-in user.
+    """
     cfg = config_module.load(config_path)
     app = Flask(__name__)
     security.configure(app, cfg.db_path.parent, behind_tls=behind_tls)
@@ -115,12 +124,14 @@ def create_app(config_path=None, behind_tls: bool = False,
     hosts = security.LOCAL_HOSTS | {str(name).lower() for name in allowed_hosts}
 
     def connect():
+        """Open a database connection for one request."""
         conn = store.connect(cfg.db_path)
         security.init_schema(conn)
         return conn
 
     @app.before_request
     def before():
+        """Check the Host header, open the database and load the signed-in user and policy."""
         if not security.host_is_allowed(hosts):
             abort(400, "This console does not answer to that address.")
         g.conn = connect()
@@ -142,16 +153,19 @@ def create_app(config_path=None, behind_tls: bool = False,
 
     @app.teardown_request
     def teardown(error=None):
+        """Close the request's database connection."""
         conn = g.pop("conn", None)
         if conn is not None:
             conn.close()
 
     @app.after_request
     def after(response):
+        """Add the security headers to the response."""
         return security.apply_headers(response)
 
     @app.context_processor
     def globals_for_templates():
+        """Values every template can use: the form token, the user and the machine types."""
         return {
             "csrf_token": security.csrf_token,
             "user": getattr(g, "user", None),
@@ -171,6 +185,7 @@ def create_app(config_path=None, behind_tls: bool = False,
     @app.errorhandler(413)
     @app.errorhandler(500)
     def errors(error):
+        """Show a plain error page that never reveals internal details."""
         code = getattr(error, "code", 500)
         message = getattr(error, "description", "Something went wrong.")
         if code == 500:
@@ -187,6 +202,7 @@ def create_app(config_path=None, behind_tls: bool = False,
 
     @app.route("/login", methods=["GET", "POST"])
     def login():
+        """GET shows the sign-in form; POST checks the password with rate limiting."""
         if g.user:
             return redirect(url_for("requirements_page"))
         if not security.has_user(g.conn):
@@ -207,6 +223,7 @@ def create_app(config_path=None, behind_tls: bool = False,
 
     @app.post("/logout")
     def logout():
+        """Sign out and go back to the login page."""
         security.end_session(g.conn, request.remote_addr or "unknown")
         flash("Signed out.")
         return redirect(url_for("login"))
@@ -288,6 +305,7 @@ def create_app(config_path=None, behind_tls: bool = False,
     @app.route("/requirements", methods=["GET"])
     @security.login_required
     def requirements_page():
+        """The Questions page: uploaded requirements, their sources and collection status."""
         from .. import enrich as enrich_module
         from .. import feedback as feedback_module
         from .. import news as news_module
@@ -508,11 +526,13 @@ def create_app(config_path=None, behind_tls: bool = False,
     @app.route("/review", methods=["GET"])
     @security.login_required
     def review_queue():
+        """The review screen for names waiting for a decision."""
         return _decision_screen("decide")
 
     @app.route("/indicators", methods=["GET"])
     @security.login_required
     def indicators_page():
+        """The review screen for names already decided."""
         return _decision_screen("decided")
 
     # --- the front door -----------------------------------------------------
@@ -527,6 +547,7 @@ def create_app(config_path=None, behind_tls: bool = False,
     @app.post("/requirements/upload")
     @security.login_required
     def requirements_upload():
+        """Accept an uploaded requirement pack (YAML or a zip of YAML files) and load it."""
         import tempfile
         import zipfile
 
@@ -603,6 +624,7 @@ def create_app(config_path=None, behind_tls: bool = False,
     @app.post("/requirements/<requirement_id>/enable")
     @security.login_required
     def requirements_enable(requirement_id):
+        """Switch one requirement on or off."""
         from .. import requirements as req_module
 
         wanted = request.form.get("enabled") == "1"
@@ -636,6 +658,7 @@ def create_app(config_path=None, behind_tls: bool = False,
             minutes = 10
 
         def work():
+            """Run the collection in the background with its own database connection."""
             conn = connect()
             try:
                 # `minutes` and the operator's settings, both ignored until
@@ -787,6 +810,7 @@ def create_app(config_path=None, behind_tls: bool = False,
     @app.route("/brands", methods=["GET"])
     @security.login_required
     def brands_page():
+        """The Setup page listing the protected institutions."""
         rows = [dict(row) for row in g.conn.execute(
             "SELECT b.id, b.name, b.sector, "
             " (SELECT COUNT(*) FROM official_domains o WHERE o.brand_id = b.id) AS domains, "
@@ -809,6 +833,7 @@ def create_app(config_path=None, behind_tls: bool = False,
     @security.login_required
     def brand_page(brand_id):
 
+        """One institution's domains, indicators and lookalikes."""
         brand_id = safety.strip_control(brand_id)[:20]
         brand = g.conn.execute(
             "SELECT * FROM brands WHERE id = ?", (brand_id,)
@@ -883,16 +908,19 @@ def create_app(config_path=None, behind_tls: bool = False,
     @app.route("/outputs", methods=["GET"])
     @security.login_required
     def outputs_page():
+        """The Share page: the output files written for other systems."""
         return _outputs_screen()
 
     @app.route("/integrations", methods=["GET"])
     @security.login_required
     def integrations_page():
+        """A second address for the Share page."""
         return _outputs_screen()
 
     @app.post("/outputs/write")
     @security.login_required
     def outputs_write():
+        """Write the output files, optionally only confirmed blocks."""
         from .. import emit
 
         try:
@@ -915,6 +943,7 @@ def create_app(config_path=None, behind_tls: bool = False,
     @app.route("/policy", methods=["GET"])
     @security.login_required
     def policy_page():
+        """The rule policy: what each rule does on each type of machine."""
         rows = []
         for rule_id in sorted(_all_rule_ids(g.policy)):
             rows.append({
@@ -936,6 +965,7 @@ def create_app(config_path=None, behind_tls: bool = False,
     @app.route("/tokens", methods=["GET"])
     @security.login_required
     def tokens_page():
+        """The API tokens page; a new token is shown once and never again."""
         api_module.init_schema(g.conn)
         return render_template("tokens.html", rows=api_module.listing(g.conn),
                                created=session.pop("new_token", None))
@@ -943,6 +973,7 @@ def create_app(config_path=None, behind_tls: bool = False,
     @app.post("/tokens/create")
     @security.login_required
     def tokens_create():
+        """Create a read-only API token and record who created it."""
         name = safety.truncate_input(request.form.get("name", "")).strip()
         try:
             token = api_module.create_token(g.conn, name, actor=g.user)
@@ -956,6 +987,7 @@ def create_app(config_path=None, behind_tls: bool = False,
     @app.post("/tokens/revoke")
     @security.login_required
     def tokens_revoke():
+        """Revoke an API token by name and record it in the audit log."""
         name = safety.truncate_input(request.form.get("name", "")).strip()
         count = api_module.revoke_token(g.conn, name)
         if count:
@@ -966,6 +998,7 @@ def create_app(config_path=None, behind_tls: bool = False,
     @app.route("/check", methods=["GET"])
     @security.login_required
     def check():
+        """Check one name: the verdict, the rules that fired and the model score."""
         target = safety.truncate_input(request.args.get("q", "")).strip()
         asset = request.args.get("asset") or policy_module.DEFAULT_ASSET_CLASS
         if asset not in g.policy.asset_classes:
@@ -986,6 +1019,7 @@ def create_app(config_path=None, behind_tls: bool = False,
     @app.post("/integrations/test")
     @security.login_required
     def integrations_test():
+        """Save the SIEM destination after checking it, then send it a test event."""
         from .. import integrate
 
         host = safety.truncate_input(request.form.get("host", "")).strip()
@@ -1009,6 +1043,7 @@ def create_app(config_path=None, behind_tls: bool = False,
     @app.route("/learning", methods=["GET"])
     @security.login_required
     def learning_page():
+        """What the network reaches, from resolver logs, and what enforcement would do."""
         from .. import observe
 
         observe.init_schema(g.conn)
@@ -1025,6 +1060,7 @@ def create_app(config_path=None, behind_tls: bool = False,
     @app.post("/learning/promote")
     @security.login_required
     def learning_promote():
+        """Permit an observed name for one type of machine, with a reason."""
         from .. import observe
 
         host = safety.truncate_input(request.form.get("host", "")).strip()
@@ -1047,6 +1083,7 @@ def create_app(config_path=None, behind_tls: bool = False,
     @security.login_required
     def posture_page():
 
+        """Email spoofing exposure (SPF, DKIM, DMARC) of the official domains."""
         posture_module.init_schema(g.conn)
         wanted = request.args.get("spoofable")
         if wanted not in ("yes", "no", "partly", "unknown"):
@@ -1064,6 +1101,7 @@ def create_app(config_path=None, behind_tls: bool = False,
     @app.post("/review/decide")
     @security.login_required
     def decide():
+        """Record the analyst's decision on a name: confirm, reject or trust, with a reason."""
         host = safety.truncate_input(request.form.get("host", "")).strip()
         choice = request.form.get("choice", "")
         reason = safety.truncate_input(request.form.get("reason", "")).strip()
@@ -1112,6 +1150,7 @@ def create_app(config_path=None, behind_tls: bool = False,
     @app.route("/trust", methods=["GET"])
     @security.login_required
     def trust_list():
+        """List trusted or permitted names."""
         kind = request.args.get("kind") or trust.LEGITIMATE
         if kind not in (trust.LEGITIMATE, trust.PERMITTED):
             kind = trust.LEGITIMATE
@@ -1121,6 +1160,7 @@ def create_app(config_path=None, behind_tls: bool = False,
     @app.post("/trust/add")
     @security.login_required
     def trust_add():
+        """Add a trusted or permitted name, with a reason, and record it."""
         domain = safety.truncate_input(request.form.get("domain", "")).strip()
         reason = safety.truncate_input(request.form.get("reason", "")).strip()
         kind = request.form.get("kind", trust.LEGITIMATE)
@@ -1151,6 +1191,7 @@ def create_app(config_path=None, behind_tls: bool = False,
     @app.post("/trust/remove")
     @security.login_required
     def trust_remove():
+        """Remove a trusted or permitted name and record it."""
         domain = safety.truncate_input(request.form.get("domain", "")).strip()
         kind = request.form.get("kind", trust.LEGITIMATE)
         scope = request.form.get("scope", trust.GLOBAL)
@@ -1166,6 +1207,7 @@ def create_app(config_path=None, behind_tls: bool = False,
     @app.route("/audit", methods=["GET"])
     @security.login_required
     def audit_log():
+        """The append-only log of every decision, or only the overrides."""
         only_exceptions = request.args.get("exceptions") == "1"
         rows = (
             audit.exceptions(g.conn, limit=200) if only_exceptions

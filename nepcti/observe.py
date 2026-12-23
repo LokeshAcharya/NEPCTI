@@ -94,6 +94,7 @@ INFRASTRUCTURE = {
 
 
 def init_schema(conn) -> None:
+    """Create the tables for resolver observations if they do not exist."""
     conn.executescript(SCHEMA)
     conn.commit()
 

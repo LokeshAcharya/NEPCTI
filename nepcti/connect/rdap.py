@@ -28,6 +28,7 @@ BOOTSTRAP = "https://data.iana.org/rdap/dns.json"
 
 @register
 class RdapConnector(base.Connector):
+    """Looks up domain registration dates through RDAP."""
     id = "rdap"
     name = "Registration data (RDAP)"
     kind = "registration"
@@ -105,6 +106,7 @@ class RdapConnector(base.Connector):
         return table.get(label, "")
 
     def health(self) -> base.Health:
+        """Check the source with a known query and report whether it is up, down or needs configuration."""
         started = time.monotonic()
         table = self._services()
         elapsed = int((time.monotonic() - started) * 1000)
@@ -129,6 +131,7 @@ class RdapConnector(base.Connector):
                            latency_ms=elapsed)
 
     def search(self, selector, window=None, budget=None) -> base.Result:
+        """Collect for one selector, returning a Result with the items found or the reason for failure."""
         if not self.accepts(selector.type):
             return base.Result(base.FAILED,
                                detail=f"rdap does not take {selector.type}")
@@ -179,6 +182,7 @@ class RdapConnector(base.Connector):
 
 
 def event_date(body: dict, action: str) -> str:
+    """Return the date of a given RDAP event, such as registration, or an empty string."""
     for event in body.get("events", []) or []:
         if not isinstance(event, dict):
             continue
@@ -188,4 +192,5 @@ def event_date(body: dict, action: str) -> str:
 
 
 def registration_date(body: dict) -> str:
+    """Return the registration date from an RDAP answer."""
     return event_date(body, "registration")

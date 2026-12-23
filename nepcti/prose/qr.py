@@ -137,6 +137,7 @@ def backend() -> str:
 
 
 def available() -> bool:
+    """Return True if a QR code reader is installed."""
     return bool(backend())
 
 

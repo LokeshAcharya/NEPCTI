@@ -54,9 +54,11 @@ class Query:
 
     @property
     def key(self):
+        """Return what makes two planned queries the same: connector, selector type and value."""
         return (self.connector, self.selector.type, self.selector.value)
 
     def also_wanted_by(self, requirement_id, priority):
+        """Note that another requirement needs this query, keeping the most urgent priority."""
         if requirement_id not in self.requirements:
             self.requirements.append(requirement_id)
         self.priority = min(self.priority, priority)

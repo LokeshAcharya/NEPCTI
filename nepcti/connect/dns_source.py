@@ -15,6 +15,7 @@ from .registry import register
 
 @register
 class DnsConnector(base.Connector):
+    """Looks up what a name resolves to, its mail servers and its name servers."""
     id = "dns"
     name = "DNS"
     kind = "dns"
@@ -58,6 +59,7 @@ class DnsConnector(base.Connector):
         )
 
     def search(self, selector, window=None, budget=None) -> base.Result:
+        """Collect for one selector, returning a Result with the items found or the reason for failure."""
         if not self.accepts(selector.type):
             return base.Result(base.FAILED, detail=f"dns does not take {selector.type}")
 

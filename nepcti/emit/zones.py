@@ -83,6 +83,7 @@ def hosts_file(entries, address: str = "0.0.0.0") -> str:
 
 
 def dnsmasq(entries) -> str:
+    """Return a dnsmasq configuration that blocks every confirmed name."""
     lines = header("dnsmasq configuration", entries)
     for entry in (e for e in entries if e.action == BLOCK):
         host = safety.require_hostname(entry.host)
@@ -91,6 +92,7 @@ def dnsmasq(entries) -> str:
 
 
 def unbound(entries) -> str:
+    """Return an Unbound configuration that blocks every confirmed name."""
     lines = header("unbound configuration", entries)
     lines.append("server:")
     for entry in (e for e in entries if e.action == BLOCK):

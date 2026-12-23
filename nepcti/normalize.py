@@ -46,6 +46,7 @@ MAX_LABEL_LEN = 63
 
 @dataclass
 class Flag:
+    """A warning raised while analysing a hostname, such as mixed scripts or a punycode label."""
     code: str
     detail: str
 
@@ -55,6 +56,7 @@ class Flag:
 
 @dataclass
 class Analysis:
+    """Everything learned about one input while normalising it: the host in each form, its labels and any flags."""
     raw: str
     host: str = ""
     host_unicode: str = ""
@@ -76,17 +78,21 @@ class Analysis:
     flags: list = field(default_factory=list)
 
     def flag(self, code: str, detail: str) -> None:
+        """Add a warning to this analysis."""
         self.flags.append(Flag(code, detail))
 
     def codes(self) -> set:
+        """Return the set of flag codes raised."""
         return {f.code for f in self.flags}
 
     def has(self, code: str) -> bool:
+        """Return True if the given flag code was raised."""
         return any(f.code == code for f in self.flags)
 
 
 @lru_cache(maxsize=1)
 def load_confusables() -> dict:
+    """Load the table of lookalike characters used to fold a hostname to its skeleton."""
     table = {}
     path = DATA_DIR / "confusables.txt"
     for line in path.read_text(encoding="utf-8").splitlines():
@@ -104,6 +110,7 @@ def load_confusables() -> dict:
 
 @lru_cache(maxsize=1)
 def load_suffixes() -> tuple:
+    """Load the public suffixes, split into ICANN suffixes and hosting platform suffixes."""
     icann, platform = set(), set()
     bucket = None
     path = DATA_DIR / "suffixes.txt"
@@ -123,6 +130,7 @@ def load_suffixes() -> tuple:
 
 
 def script_of(ch: str) -> str:
+    """Return the Unicode script of a character, or COMMON for digits and punctuation."""
     category = unicodedata.category(ch)
     if not (category.startswith("L") or category.startswith("M")):
         return "COMMON"
@@ -135,6 +143,7 @@ def script_of(ch: str) -> str:
 
 
 def scripts_in(text: str) -> set:
+    """Return the scripts used in text, ignoring common characters."""
     found = {script_of(ch) for ch in text}
     found.discard("COMMON")
     return found
@@ -154,6 +163,7 @@ def fold(text: str) -> str:
 
 
 def label_to_unicode(label: str) -> tuple:
+    """Decode a punycode label; the second value is False when decoding failed."""
     if not label.lower().startswith("xn--"):
         return label, True
     try:
@@ -163,6 +173,7 @@ def label_to_unicode(label: str) -> tuple:
 
 
 def label_to_ascii(label: str) -> str:
+    """Encode a label to its ASCII (punycode) form if it contains other characters."""
     try:
         label.encode("ascii")
         return label
@@ -195,6 +206,12 @@ def split_suffix(host: str) -> tuple:
 def analyze(value: str, max_host_len: int = 60, max_labels: int = 5) -> Analysis:
     # Bound the input before any parsing, so a huge string cannot be used to
     # burn time in punycode decoding or URL splitting (SECURITY.md C7).
+    """Normalise an input to a hostname and flag anything suspicious about its form.
+
+    Accepts a URL, a defanged name or a bare host. Input is truncated first,
+    lookalike characters are folded, punycode is decoded, and the registrable
+    domain and hosting platform are worked out. Nothing is fetched.
+    """
     raw = safety.truncate_input(value).strip()
     result = Analysis(raw=raw)
     if not raw:

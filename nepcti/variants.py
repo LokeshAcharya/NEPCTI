@@ -43,6 +43,7 @@ MAX_VARIANTS_PER_BASE = 5000
 
 @dataclass(frozen=True)
 class Variant:
+    """A generated lookalike name, the method that produced it and the name it imitates."""
     host: str
     algorithm: str
     base: str
@@ -204,6 +205,7 @@ def generate(
     produced = 0
 
     def offer(host: str, algorithm: str):
+        """Keep a generated name if it is new, valid and within the per-name limit."""
         nonlocal produced
         if produced >= max_variants:
             return None
@@ -277,6 +279,7 @@ def store(conn, brand_id, domain, lure_terms=(), max_variants=MAX_VARIANTS_PER_B
 
 
 def store_all(conn, max_variants=MAX_VARIANTS_PER_BASE, brand_id=None) -> dict:
+    """Generate lookalike names for every official domain and store them."""
     lure_terms = [row["term"] for row in conn.execute("SELECT term FROM lure_terms")]
     query = (
         "SELECT domain, brand_id FROM official_domains"

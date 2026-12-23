@@ -56,10 +56,12 @@ def lookup(conn, host: str, kind: str = LEGITIMATE, scope: str = GLOBAL):
 
 
 def is_legitimate(conn, host: str):
+    """Return the trust entry if the bank has marked this name legitimate everywhere."""
     return lookup(conn, host, LEGITIMATE, GLOBAL)
 
 
 def is_permitted(conn, host: str, asset_class: str):
+    """Return the trust entry if this name is permitted on the given type of machine."""
     return lookup(conn, host, PERMITTED, asset_class)
 
 
@@ -111,6 +113,7 @@ def remove(
     actor: str = "unknown",
     note: str = "",
 ) -> int:
+    """Remove a trust entry and record who removed it."""
     cursor = conn.execute(
         "DELETE FROM allowlist WHERE domain = ? AND kind = ? AND scope = ?",
         (domain, kind, scope),
@@ -125,6 +128,7 @@ def remove(
 
 
 def listing(conn, kind=None, scope=None, limit: int = 200) -> list:
+    """Return trust entries, optionally of one kind or scope."""
     query = "SELECT * FROM allowlist WHERE 1 = 1"
     params = []
     if kind:

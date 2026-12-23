@@ -24,10 +24,12 @@ def register(cls) -> type:
 
 
 def available() -> dict:
+    """Return every registered connector class by identifier."""
     return dict(_REGISTRY)
 
 
 def get(connector_id: str, settings=None):
+    """Return a configured instance of a connector, or None if it is unknown."""
     cls = _REGISTRY.get(connector_id)
     if cls is None:
         return None
@@ -66,6 +68,7 @@ def answers_map(settings=None) -> dict:
 
 
 def describe_all(settings=None) -> list:
+    """Describe every registered connector with its settings applied."""
     rows = []
     for connector_id, cls in sorted(_REGISTRY.items()):
         rows.append(cls((settings or {}).get(connector_id, {})).describe())

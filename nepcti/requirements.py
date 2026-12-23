@@ -334,6 +334,7 @@ def validate(body: dict, where: str = "<string>") -> dict:
 
 
 def content_hash(requirement: dict) -> str:
+    """Return a stable hash of a requirement, used to tell whether an uploaded file changed it."""
     payload = json.dumps(requirement, sort_keys=True, separators=(",", ":"))
     return hashlib.sha256(payload.encode("utf-8")).hexdigest()
 
@@ -470,6 +471,7 @@ def load_pack(conn, directory, actor: str, pack: str = "") -> dict:
 
 def set_enabled(conn, requirement_id: str, enabled: bool, actor: str,
                 reason: str = "") -> bool:
+    """Switch a requirement on or off and record who did it; returns False if it does not exist."""
     row = conn.execute("SELECT id FROM requirements WHERE id = ?",
                        (requirement_id,)).fetchone()
     if row is None:
@@ -484,11 +486,13 @@ def set_enabled(conn, requirement_id: str, enabled: bool, actor: str,
 
 
 def get(conn, requirement_id: str):
+    """Return one requirement row, or None."""
     return conn.execute("SELECT * FROM requirements WHERE id = ?",
                         (requirement_id,)).fetchone()
 
 
 def listing(conn, include_retired: bool = False) -> list:
+    """Return the requirements in priority order, leaving out retired ones unless asked."""
     sql = "SELECT * FROM requirements"
     if not include_retired:
         sql += " WHERE retired_at IS NULL"
@@ -497,6 +501,7 @@ def listing(conn, include_retired: bool = False) -> list:
 
 
 def body_of(row) -> dict:
+    """Return the parsed body of a requirement row, or an empty dict if it cannot be read."""
     try:
         return json.loads(row["body"])
     except (TypeError, ValueError, KeyError):
@@ -940,6 +945,7 @@ def audit(bodies, connector_accepts=None, asset_types=None) -> list:
     findings = []
 
     def note(ident, severity, message):
+        """Record one problem found in a requirement file."""
         findings.append({"id": ident, "severity": severity, "message": message})
 
     by_shape = {}

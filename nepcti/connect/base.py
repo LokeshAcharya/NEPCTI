@@ -208,9 +208,11 @@ class Connector:
         return Health(UNKNOWN, "this connector does not implement a health check")
 
     def search(self, selector: Selector, window=None, budget=None) -> Result:
+        """Collect for one selector; every connector must implement this."""
         raise NotImplementedError(f"{self.id} does not implement search")
 
     def accepts(self, selector_type: str) -> bool:
+        """Return True if this connector takes selectors of this type."""
         return selector_type in self.supports
 
     def _pace(self) -> None:
@@ -228,6 +230,7 @@ class Connector:
         self._last_call = time.monotonic()
 
     def describe(self) -> dict:
+        """Describe the connector for the Sources screen: what it takes, produces and answers."""
         return {
             "id": self.id, "name": self.name, "kind": self.kind,
             "supports": sorted(self.supports), "produces": sorted(self.produces),

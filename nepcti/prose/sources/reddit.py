@@ -145,6 +145,7 @@ class ArcticShift(source.Source):
         self.timeout = conf.number(self.settings, "timeout", 30.0, 1.0, 120.0)
 
     def health(self) -> source.Health:
+        """Check the Arctic Shift Reddit archive with a known subreddit."""
         body, outcome, detail = _get(
             f"{ARCTIC}/api/posts/search?subreddit={urllib.parse.quote(self.canary)}"
             "&limit=1&sort=desc", self.timeout)
@@ -235,6 +236,7 @@ class PullPush(source.Source):
         self.timeout = conf.number(self.settings, "timeout", 45.0, 1.0, 180.0)
 
     def health(self) -> source.Health:
+        """Check the PullPush Reddit archive with a known query."""
         body, outcome, detail = _get(
             f"{PULLPUSH}/reddit/search/submission/?q="
             f"{urllib.parse.quote(self.canary)}&size=1", self.timeout)

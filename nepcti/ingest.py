@@ -60,6 +60,7 @@ def _bool(value) -> int:
 
 
 def ingest_targets(conn, research: Path, rejected: list = None) -> dict:
+    """Load the target list: brands, keywords and official domains. Bad rows are added to rejected."""
     rejected = rejected if rejected is not None else []
     path = research / "nepal_targets.csv"
     brands = keywords = 0
@@ -101,6 +102,7 @@ def ingest_targets(conn, research: Path, rejected: list = None) -> dict:
 
 
 def ingest_lure_terms(conn, research: Path) -> dict:
+    """Load the lure terms such as kyc, login and update."""
     count = 0
     for row in _rows(research / "lure_terms.csv"):
         term = (row.get("term") or "").strip().lower()
@@ -178,6 +180,7 @@ CANDIDATE_INTS = {"n_labels", "host_len", "n_hyphens", "n_digits", "n_sources",
 
 
 def ingest_candidates(conn, research: Path, rejected: list = None) -> dict:
+    """Load the candidate hosts from the research run, if that file is present."""
     rejected = rejected if rejected is not None else []
     path = research / "automated_arm_out" / "candidates.csv"
     if not path.exists():
@@ -210,6 +213,7 @@ def ingest_candidates(conn, research: Path, rejected: list = None) -> dict:
 
 
 def ingest_labels(conn, research: Path, rejected: list = None) -> dict:
+    """Load the analyst's labels from the research run, if that file is present."""
     rejected = rejected if rejected is not None else []
     path = research / "automated_arm_out" / "labeling_sheet_labeled.csv"
     if not path.exists():
@@ -260,6 +264,7 @@ def seed_allowlist(conn) -> dict:
 
 
 def ingest_all(conn, research: Path) -> dict:
+    """Load every research file that is present and return the counts and any rejected rows."""
     rejected = []
     counts = {}
     counts.update(ingest_targets(conn, research, rejected))

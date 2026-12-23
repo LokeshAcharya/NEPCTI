@@ -53,6 +53,7 @@ def _parse(value):
 
 
 def ttl_days(label, kind=None, table=None) -> int:
+    """Return how many days an indicator of this label and kind stays valid before re-verification."""
     table = table or DEFAULT_TTL_DAYS
     if kind == "watchlist":
         return int(table.get("watchlist", table.get("default", 90)))
@@ -131,6 +132,7 @@ def reverify(conn, host: str, actor: str, still_live: bool, reason: str = "") ->
 
 
 def due_for_recheck(conn, limit: int = 50) -> list:
+    """Return stale indicators waiting for re-verification, earliest expiry first."""
     rows = conn.execute(
         "SELECT host, kind, label, confidence, to_ids, status, expires_at, last_verified "
         "FROM indicators WHERE status = ? ORDER BY expires_at LIMIT ?",
@@ -140,6 +142,7 @@ def due_for_recheck(conn, limit: int = 50) -> list:
 
 
 def summary(conn) -> dict:
+    """Count indicators by status: active, stale or retired."""
     rows = conn.execute(
         "SELECT status, COUNT(*) AS n FROM indicators GROUP BY status"
     ).fetchall()

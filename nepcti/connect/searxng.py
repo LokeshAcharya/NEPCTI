@@ -31,6 +31,7 @@ from .registry import register
 
 @register
 class SearxngConnector(base.Connector):
+    """Runs web searches through a self-hosted SearXNG instance."""
     id = "search"
     name = "Search engine (self-hosted SearXNG)"
     kind = "search"
@@ -57,6 +58,7 @@ class SearxngConnector(base.Connector):
         self.base_url = str(self.settings.get("base_url", "") or "").rstrip("/")
 
     def configured(self) -> bool:
+        """Return True when the base URL of a SearXNG instance is set."""
         return bool(self.base_url)
 
     def _query(self, term: str):
@@ -85,6 +87,7 @@ class SearxngConnector(base.Connector):
         return results, ""
 
     def health(self) -> base.Health:
+        """Check the source with a known query and report whether it is up, down or needs configuration."""
         if not self.configured():
             return base.Health(
                 base.NEEDS_CREDENTIALS,
@@ -105,6 +108,7 @@ class SearxngConnector(base.Connector):
                            latency_ms=elapsed)
 
     def search(self, selector, window=None, budget=None) -> base.Result:
+        """Collect for one selector, returning a Result with the items found or the reason for failure."""
         if not self.accepts(selector.type):
             return base.Result(base.FAILED,
                                detail=f"search does not take {selector.type}")

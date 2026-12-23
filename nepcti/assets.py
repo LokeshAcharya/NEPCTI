@@ -148,6 +148,7 @@ def canonicalise(asset_type: str, value: str) -> str:
 
 
 def new_id(asset_type: str) -> str:
+    """Return a new random identifier for an asset, prefixed with its type."""
     return f"{asset_type[:4]}-{secrets.token_hex(4)}"
 
 
@@ -248,10 +249,12 @@ def add(
 
 
 def get(conn, asset_id: str):
+    """Return one asset row, or None."""
     return conn.execute("SELECT * FROM assets WHERE id = ?", (asset_id,)).fetchone()
 
 
 def listing(conn, asset_type=None, include_retired: bool = False) -> list:
+    """Return assets, optionally of one type, leaving out retired ones unless asked."""
     sql = "SELECT * FROM assets WHERE 1 = 1"
     params = []
     if asset_type:
@@ -475,6 +478,7 @@ def surface_forms(conn, include_retired: bool = False) -> dict:
     forms: dict = {}
 
     def offer(form: str, asset_id: str) -> None:
+        """Add a name form for an asset unless it is too short or too generic to identify anyone."""
         key = (form or "").strip().lower().strip(".,;:!?()[]{}'\"")
         if not key or len(key) < MIN_FORM_LENGTH:
             return
